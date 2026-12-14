@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #050505;
+    color: #ffffff;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #242424 #050505;
+  }
+}
+
+.cyber-grid-bg {
+  background-color: #050505;
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(57, 255, 136, 0.055), transparent 38%),
+    radial-gradient(circle at 82% 8%, rgba(255, 23, 68, 0.055), transparent 38%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+.glass-card {
+  background: rgba(16, 16, 16, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid #242424;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.glow-border-green {
+  border-color: rgba(57, 255, 136, 0.35);
+  box-shadow: 0 0 18px rgba(57, 255, 136, 0.09);
+}
+
+.glow-border-red {
+  border-color: rgba(255, 23, 68, 0.35);
+  box-shadow: 0 0 18px rgba(255, 23, 68, 0.09);
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#39FF88] px-4 py-2.5 text-sm font-semibold text-[#050505] transition hover:bg-[#39FF88]/90 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#FF1744] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF1744]/90 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#242424] bg-[#0B0B0B] px-4 py-2.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-[#141414] disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.input-field {
+  @apply w-full rounded-lg border border-[#242424] bg-[#0B0B0B] px-3 py-2.5 text-sm text-white placeholder:text-[#A0A0A0]/60 transition focus:border-[#39FF88] focus:outline-none;
+}

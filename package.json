@@ -1,0 +1,16 @@
+{
+  "name": "career360",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "verify:schema": "node supabase/scripts/verify-schema.mjs",
+    "bootstrap:admin": "node supabase/scripts/bootstrap-admin.mjs",
+    "seed:demo": "node supabase/scripts/seed-demo.mjs",
+    "test:e2e": "node supabase/scripts/test-e2e-security.mjs"
+  },
+  "devDependencies": {
+    "supabase": "^3.6.0"
+  }
+}
