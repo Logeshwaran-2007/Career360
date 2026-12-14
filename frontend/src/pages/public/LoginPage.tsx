@@ -53,6 +53,7 @@ export function LoginPage() {
     register,
     handleSubmit,
     setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -90,13 +91,20 @@ export function LoginPage() {
   const onForgot = async (values: { email: string }) => {
     setErrorMsg(null);
     setInfoMsg(null);
-    const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
+    const targetEmail = values.email.trim();
+    const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) {
       setErrorMsg(error.message);
     } else {
-      setInfoMsg('Password reset instructions sent if the account exists.');
+      const isLocal =
+        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      setInfoMsg(
+        isLocal
+          ? `Password reset email triggered for ${targetEmail}. If external SMTP is configured, check your inbox; in local Docker dev without external SMTP, open Mailpit at http://127.0.0.1:54324 to view the reset link.`
+          : `Password reset instructions sent to ${targetEmail} if the account exists.`
+      );
     }
   };
 
@@ -183,12 +191,12 @@ export function LoginPage() {
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-[#A0A0A0]">Email Address</label>
                   <div className="relative">
-                    <Mail className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-3" />
+                    <Mail className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="email"
                       placeholder={PORTAL_HINTS[portalTab].placeholder}
                       {...register('email')}
-                      className="input-field pl-9"
+                      className="input-field pl-10"
                     />
                   </div>
                   {errors.email && <p className="text-xs text-[#FF1744]">{errors.email.message}</p>}
@@ -200,6 +208,8 @@ export function LoginPage() {
                     <button
                       type="button"
                       onClick={() => {
+                        const currentEmail = getValues('email');
+                        if (currentEmail) forgotForm.setValue('email', currentEmail);
                         setForgotMode(true);
                         setErrorMsg(null);
                         setInfoMsg(null);
@@ -210,12 +220,12 @@ export function LoginPage() {
                     </button>
                   </div>
                   <div className="relative">
-                    <Lock className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-3" />
+                    <Lock className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="password"
                       placeholder="••••••••"
                       {...register('password')}
-                      className="input-field pl-9"
+                      className="input-field pl-10"
                     />
                   </div>
                   {errors.password && (
@@ -236,12 +246,15 @@ export function LoginPage() {
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-[#A0A0A0]">Account Email</label>
-                  <input
-                    type="email"
-                    placeholder="you@career360.edu"
-                    {...forgotForm.register('email')}
-                    className="input-field"
-                  />
+                  <div className="relative">
+                    <Mail className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="email"
+                      placeholder="you@career360.edu"
+                      {...forgotForm.register('email')}
+                      className="input-field pl-10"
+                    />
+                  </div>
                   {forgotForm.formState.errors.email && (
                     <p className="text-xs text-[#FF1744]">
                       {forgotForm.formState.errors.email.message}

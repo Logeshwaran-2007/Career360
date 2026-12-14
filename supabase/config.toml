@@ -27,8 +27,11 @@ file_size_limit = "50MiB"
 
 [auth]
 enabled = true
-site_url = "http://127.0.0.1:5173"
-additional_redirect_urls = ["http://localhost:5173"]
+site_url = "http://localhost:5173"
+additional_redirect_urls = [
+  "http://localhost:5173/**",
+  "http://127.0.0.1:5173/**"
+]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true
@@ -37,3 +40,14 @@ enable_signup = true
 enable_signup = true
 double_confirm_changes = true
 enable_confirmations = false
+
+# To send real emails from local dev (e.g. Gmail / Resend / Brevo SMTP) instead of Mailpit (http://127.0.0.1:54324),
+# set SMTP_* variables in .env, uncomment the block below, and run `npx supabase stop` then `npx supabase start`.
+# [auth.email.smtp]
+# enabled = true
+# host = "env(SMTP_HOST)"
+# port = 587
+# user = "env(SMTP_USER)"
+# pass = "env(SMTP_PASS)"
+# admin_email = "env(SMTP_ADMIN_EMAIL)"
+# sender_name = "CAREER360"

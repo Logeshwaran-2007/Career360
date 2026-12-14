@@ -17,6 +17,7 @@ import {
   ALLOWED_NOTE_MIME_TYPES,
   formatBytes,
   getSignedDownloadUrl,
+  inferMimeType,
   validateUploadFile,
 } from '@/services/storage';
 import {
@@ -30,7 +31,7 @@ import {
 import type { Course, Department, NoteRow, Section, Semester, Subject } from '@/types/database';
 
 export function FacultyNotesPage() {
-  const { user } = useAuth();
+  const { user, facultyProfile } = useAuth();
   const [notes, setNotes] = useState<NoteRow[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -41,6 +42,7 @@ export function FacultyNotesPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
 
   // Upload / Edit Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -74,7 +76,11 @@ export function FacultyNotesPage() {
     setSemesters(catalog.semesters);
     setSections(catalog.sections);
     setSubjects(catalog.subjects);
-    if (notesRes.data) setNotes(notesRes.data as unknown as NoteRow[]);
+    if (notesRes.error) {
+      setFeedback({ type: 'err', text: notesRes.error.message });
+    } else if (notesRes.data) {
+      setNotes(notesRes.data as unknown as NoteRow[]);
+    }
     setLoading(false);
   }, [user?.id]);
 
@@ -84,7 +90,8 @@ export function FacultyNotesPage() {
 
   const openCreateModal = () => {
     setEditingNote(null);
-    setDepartmentId(departments[0]?.id || '');
+    setModalError(null);
+    setDepartmentId(facultyProfile?.department_id || departments[0]?.id || '');
     setCourseId('');
     setSemesterId('');
     setSubjectId('');
@@ -99,6 +106,7 @@ export function FacultyNotesPage() {
 
   const openEditModal = (n: NoteRow) => {
     setEditingNote(n);
+    setModalError(null);
     setDepartmentId(n.department_id);
     setCourseId(n.course_id);
     setSemesterId(n.semester_id);
@@ -121,17 +129,18 @@ export function FacultyNotesPage() {
     e.preventDefault();
     if (!user?.id) return;
     setFeedback(null);
+    setModalError(null);
 
     if (!departmentId || !courseId || !semesterId || !subjectId || !topic.trim()) {
-      setFeedback({ type: 'err', text: 'Department, course, semester, subject, and topic are required.' });
+      setModalError('Department, course, semester, subject, and topic are required.');
       return;
     }
     if (!allSections && !sectionId) {
-      setFeedback({ type: 'err', text: 'Select a specific section or enable All Sections.' });
+      setModalError('Select a specific section or enable "Make available to All Sections".');
       return;
     }
     if (!editingNote && !file) {
-      setFeedback({ type: 'err', text: 'Please attach a file to publish notes.' });
+      setModalError('Please attach a file to publish notes.');
       return;
     }
 
@@ -145,14 +154,15 @@ export function FacultyNotesPage() {
       if (file) {
         const validationErr = validateUploadFile(file, ALLOWED_NOTE_MIME_TYPES);
         if (validationErr) {
-          setFeedback({ type: 'err', text: validationErr });
+          setModalError(validationErr);
           setSubmitting(false);
           return;
         }
+        const detectedMime = inferMimeType(file);
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const newPath = `${user.id}/notes/${Date.now()}_${safeName}`;
         const { error: uploadErr } = await supabase.storage.from('notes').upload(newPath, file, {
-          contentType: file.type || 'application/octet-stream',
+          contentType: detectedMime,
           upsert: false,
         });
         if (uploadErr) throw uploadErr;
@@ -164,7 +174,7 @@ export function FacultyNotesPage() {
         filePath = newPath;
         fileName = file.name;
         fileSize = file.size;
-        mimeType = file.type || 'application/octet-stream';
+        mimeType = detectedMime;
       }
 
       const payload = {
@@ -187,30 +197,41 @@ export function FacultyNotesPage() {
       if (editingNote) {
         const { error } = await supabase.from('notes').update(payload).eq('id', editingNote.id);
         if (error) throw error;
-        setFeedback({ type: 'ok', text: 'Notes updated successfully.' });
+        setFeedback({
+          type: 'ok',
+          text: isPublished ? 'Notes updated and published to eligible students.' : 'Notes updated (saved as draft).',
+        });
       } else {
         const { error } = await supabase.from('notes').insert(payload);
         if (error) throw error;
-        setFeedback({ type: 'ok', text: 'Notes uploaded and published.' });
+        setFeedback({
+          type: 'ok',
+          text: isPublished ? 'Notes uploaded and published to eligible students.' : 'Notes uploaded as unpublished draft.',
+        });
       }
 
       setModalOpen(false);
       await loadAll();
     } catch (err) {
-      setFeedback({ type: 'err', text: err instanceof Error ? err.message : 'Upload failed.' });
+      setModalError(err instanceof Error ? err.message : 'Upload failed.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const togglePublish = async (note: NoteRow) => {
+    const nextState = !note.is_published;
     const { error } = await supabase
       .from('notes')
-      .update({ is_published: !note.is_published })
+      .update({ is_published: nextState })
       .eq('id', note.id);
     if (error) {
       setFeedback({ type: 'err', text: error.message });
     } else {
+      setFeedback({
+        type: 'ok',
+        text: nextState ? `"${note.topic}" published to eligible students.` : `"${note.topic}" unpublished.`,
+      });
       await loadAll();
     }
   };
@@ -529,6 +550,12 @@ export function FacultyNotesPage() {
               className="input-field file:mr-3 file:rounded-md file:border-0 file:bg-[#39FF88]/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#39FF88]"
             />
           </div>
+
+          {modalError && (
+            <div className="sm:col-span-2 rounded-xl p-3 bg-[#FF1744]/10 border border-[#FF1744]/40 text-xs text-[#FF1744]">
+              {modalError}
+            </div>
+          )}
 
           <div className="sm:col-span-2 flex items-center justify-between pt-2 border-t border-[#242424]">
             <label className="inline-flex items-center gap-2 text-xs text-white cursor-pointer">

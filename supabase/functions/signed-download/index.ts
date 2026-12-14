@@ -206,7 +206,26 @@ Deno.serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ signedUrl: signed.signedUrl }), {
+    // Rewrite internal Docker kong origin (e.g. http://kong:8000 or 127.0.0.1:8000) to browser-reachable Supabase URL
+    let publicSignedUrl = signed.signedUrl;
+    try {
+      const parsed = new URL(publicSignedUrl);
+      if (
+        parsed.hostname === 'kong' ||
+        parsed.hostname.startsWith('supabase_kong') ||
+        parsed.port === '8000'
+      ) {
+        const publicBase = Deno.env.get('PUBLIC_SUPABASE_URL') || 'http://127.0.0.1:54321';
+        const base = new URL(publicBase);
+        parsed.protocol = base.protocol;
+        parsed.host = base.host;
+        publicSignedUrl = parsed.toString();
+      }
+    } catch {
+      // Keep signedUrl as returned if URL parsing fails
+    }
+
+    return new Response(JSON.stringify({ signedUrl: publicSignedUrl }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

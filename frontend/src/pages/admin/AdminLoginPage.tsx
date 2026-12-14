@@ -124,12 +124,12 @@ export function AdminLoginPage() {
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-[#A0A0A0]">Admin Email</label>
                 <div className="relative">
-                  <Mail className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-3" />
+                  <Mail className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
                     placeholder="admin@career360.edu"
                     {...register('email')}
-                    className="input-field pl-9"
+                    className="input-field pl-10"
                   />
                 </div>
                 {errors.email && <p className="text-xs text-[#FF1744]">{errors.email.message}</p>}
@@ -138,12 +138,12 @@ export function AdminLoginPage() {
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-[#A0A0A0]">Admin Password</label>
                 <div className="relative">
-                  <Lock className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-3" />
+                  <Lock className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="password"
                     placeholder="••••••••"
                     {...register('password')}
-                    className="input-field pl-9"
+                    className="input-field pl-10"
                   />
                 </div>
                 {errors.password && (

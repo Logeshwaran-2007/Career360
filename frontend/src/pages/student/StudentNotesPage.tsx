@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bookmark, BookOpen, Download, Eye, FileText } from 'lucide-react';
+import { Bookmark, BookOpen, Download, Eye, FileText, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { formatBytes, getSignedDownloadUrl } from '@/services/storage';
@@ -11,13 +11,19 @@ import {
   SkeletonCard,
   StatusBadge,
 } from '@/components/ui';
-import type { NoteRow, Semester, Subject } from '@/types/database';
+import type { Course, Department, NoteRow, Section, Semester, Subject } from '@/types/database';
 
 export function StudentNotesPage() {
   const { studentProfile, refreshProfile } = useAuth();
   const [notes, setNotes] = useState<NoteRow[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [semesters, setSemesters] = useState<Semester[]>([]);
+  const [scopeLabels, setScopeLabels] = useState<{
+    department?: string;
+    course?: string;
+    semester?: string;
+    section?: string;
+  }>({});
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState('');
@@ -32,13 +38,17 @@ export function StudentNotesPage() {
 
   const loadNotes = useCallback(async () => {
     setLoading(true);
-    const [notesRes, subRes, semRes] = await Promise.all([
+    setErrorMsg(null);
+    const [notesRes, subRes, semRes, deptRes, courseRes, secRes] = await Promise.all([
       supabase
         .from('notes')
         .select('*, subjects(code, name), semesters(label, semester_number), sections(name), profiles(full_name)')
         .order('created_at', { ascending: false }),
       supabase.from('subjects').select('*').order('code'),
       supabase.from('semesters').select('*').order('semester_number'),
+      supabase.from('departments').select('id, name, code'),
+      supabase.from('courses').select('id, name'),
+      supabase.from('sections').select('id, name'),
     ]);
 
     if (notesRes.error) {
@@ -48,8 +58,27 @@ export function StudentNotesPage() {
     }
     if (subRes.data) setSubjects(subRes.data as Subject[]);
     if (semRes.data) setSemesters(semRes.data as Semester[]);
+
+    const deptList = (deptRes.data as Department[]) || [];
+    const courseList = (courseRes.data as Course[]) || [];
+    const semList = (semRes.data as Semester[]) || [];
+    const secList = (secRes.data as Section[]) || [];
+
+    if (studentProfile) {
+      setScopeLabels({
+        department: deptList.find((d) => d.id === studentProfile.department_id)?.code,
+        course: courseList.find((c) => c.id === studentProfile.course_id)?.name,
+        semester: semList.find((s) => s.id === studentProfile.semester_id)?.label,
+        section: secList.find((sec) => sec.id === studentProfile.section_id)?.name,
+      });
+    }
     setLoading(false);
-  }, []);
+  }, [
+    studentProfile?.department_id,
+    studentProfile?.course_id,
+    studentProfile?.semester_id,
+    studentProfile?.section_id,
+  ]);
 
   useEffect(() => {
     void loadNotes();
@@ -117,17 +146,41 @@ export function StudentNotesPage() {
       <PageHeader
         tag="NOTES LIBRARY"
         title="Authorized Course Notes"
-        description="Notes scoped to your department, course, semester, and section (plus All-Sections releases)."
+        description={
+          scopeLabels.department
+            ? `Showing published notes for ${scopeLabels.department} • ${scopeLabels.course || '—'} • ${scopeLabels.semester || '—'} • Section ${scopeLabels.section || '—'} (plus All-Sections releases).`
+            : 'Notes scoped to your department, course, semester, and section (plus All-Sections releases).'
+        }
         actions={
-          <button
-            type="button"
-            onClick={() => setOnlyBookmarked((v) => !v)}
-            className={onlyBookmarked ? 'btn-primary' : 'btn-secondary'}
-          >
-            <Bookmark className="h-4 w-4" /> Bookmarked ({bookmarkedIds.length})
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void loadNotes()}
+              className="btn-secondary"
+              disabled={loading}
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => setOnlyBookmarked((v) => !v)}
+              className={onlyBookmarked ? 'btn-primary' : 'btn-secondary'}
+            >
+              <Bookmark className="h-4 w-4" /> Bookmarked ({bookmarkedIds.length})
+            </button>
+          </div>
         }
       />
+
+      {studentProfile &&
+        (!studentProfile.department_id ||
+          !studentProfile.course_id ||
+          !studentProfile.semester_id ||
+          !studentProfile.section_id) && (
+          <div className="rounded-xl p-3 bg-[#FF1744]/10 border border-[#FF1744]/40 text-xs text-[#FF1744]">
+            Your student profile is missing Department, Course, Semester, or Section assignment. Ask an administrator to assign your section in User Management so scoped notes appear.
+          </div>
+        )}
 
       {errorMsg && (
         <div className="rounded-xl p-3 bg-[#FF1744]/10 border border-[#FF1744]/40 text-xs text-[#FF1744]">
@@ -192,6 +245,9 @@ export function StudentNotesPage() {
                       </StatusBadge>
                       <StatusBadge tone="neutral">
                         {note.semesters?.label}
+                      </StatusBadge>
+                      <StatusBadge tone={note.all_sections ? 'neutral' : 'amber'}>
+                        {note.all_sections ? 'All Sections' : `Section ${note.sections?.name || '—'}`}
                       </StatusBadge>
                     </div>
                     <h3 className="text-base font-display font-semibold text-white">
