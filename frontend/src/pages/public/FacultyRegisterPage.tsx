@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, ArrowRight, ShieldCheck } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { PublicLayout } from '@/layouts/PublicLayout';
+import { PasswordInput } from '@/components/ui';
 import { facultyRegisterSchema, type FacultyRegisterFormValues } from '@/lib/validation';
 import type { Department } from '@/types/database';
 
@@ -90,11 +91,11 @@ export function FacultyRegisterPage() {
   return (
     <PublicLayout>
       <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center p-4 py-10">
-        <div className="w-full max-w-2xl glass-card glow-border-red rounded-2xl p-6 sm:p-8 shadow-glass space-y-6 animate-fade-in-up">
+        <div className="w-full max-w-2xl glass-card glow-border-blue rounded-2xl p-6 sm:p-8 shadow-glass space-y-6 animate-fade-in-up">
           <div className="flex items-center justify-between border-b border-[#242424] pb-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[#FF1744]/10 border border-[#FF1744]/40 flex items-center justify-center">
-                <ShieldCheck className="h-5 w-5 text-[#FF1744]" />
+              <div className="h-10 w-10 rounded-xl bg-sky-400/10 border border-sky-400/40 flex items-center justify-center">
+                <ShieldCheck className="h-5 w-5 text-sky-300" />
               </div>
               <div>
                 <h1 className="text-xl font-display font-bold">Faculty Access Request</h1>
@@ -170,11 +171,9 @@ export function FacultyRegisterPage() {
 
             <div className="space-y-1">
               <label className="text-xs text-[#A0A0A0]">Password</label>
-              <input
-                type="password"
+              <PasswordInput
                 {...register('password')}
                 placeholder="Minimum 8 characters"
-                className="input-field"
               />
               {errors.password && <p className="text-xs text-[#FF1744]">{errors.password.message}</p>}
             </div>
@@ -231,7 +230,7 @@ export function FacultyRegisterPage() {
             </div>
 
             <div className="sm:col-span-2 pt-2">
-              <button type="submit" disabled={isSubmitting} className="btn-danger w-full">
+              <button type="submit" disabled={isSubmitting} className="btn-faculty w-full">
                 {isSubmitting ? 'Submitting Request...' : 'Submit Faculty Request'}
                 <ArrowRight className="h-4 w-4" />
               </button>

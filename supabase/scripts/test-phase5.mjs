@@ -57,32 +57,9 @@ const stuUp = await stu.auth.signUp({
 assert(!stuUp.error, `Student signup failed: ${stuUp.error?.message}`);
 const stuId = stuUp.data.user.id;
 
-// 1. Verify 40+ coding problems and 30+ daily puzzles
+// 1. Verify 40+ coding problems
 const { data: problems } = await stu.from('coding_problems').select('id, slug, is_sql, subject_category');
 assert(problems.length >= 40, `Expected >=40 coding problems, got ${problems.length}`);
-
-const { data: puzzles } = await stu.rpc('get_puzzles_for_user');
-assert(puzzles.length >= 30, `Expected >=30 puzzles, got ${puzzles.length}`);
-assert(puzzles[0].correct_answer === null, 'Unattempted puzzle must hide correct_answer');
-
-// 2. Submit puzzle once -> awards points; submit again -> 0 points (no repeat points)
-const p1 = puzzles[0];
-const { data: puzAdmin } = await adminApi.from('daily_puzzles').select('correct_answer').eq('id', p1.id).single();
-
-const { data: sub1, error: sub1Err } = await stu.rpc('submit_puzzle_attempt', {
-  p_puzzle_id: p1.id,
-  p_answer: puzAdmin.correct_answer,
-  p_time_taken_seconds: 18,
-});
-assert(!sub1Err, `Puzzle submit failed: ${sub1Err?.message}`);
-assert(sub1.is_correct === true && sub1.points_awarded > 0, 'First correct puzzle attempt awards points');
-
-const { data: sub2 } = await stu.rpc('submit_puzzle_attempt', {
-  p_puzzle_id: p1.id,
-  p_answer: puzAdmin.correct_answer,
-  p_time_taken_seconds: 5,
-});
-assert(sub2.already_attempted === true && sub2.points_awarded === 0, 'Repeat puzzle attempt awards 0 points');
 
 // 3. Test execute-code (DEMO MODE on DSA problem + SQL sandbox on DBMS problem + block public schema)
 const dsaProb = problems.find((p) => !p.is_sql);
@@ -116,7 +93,7 @@ assert(!execSqlBlocked.error && execSqlBlocked.data.ok === false, 'SQL sandbox m
 // 4. Verify leaderboard updated server-side
 const { data: lb } = await stu.rpc('get_leaderboard_entries');
 const stuLb = lb.find((r) => r.user_id === stuId);
-assert(stuLb && stuLb.puzzle_points > 0 && stuLb.coding_points > 0, 'Leaderboard updated for puzzles and coding');
+assert(stuLb && stuLb.coding_points > 0, 'Leaderboard updated for coding');
 
 // 5. Verify Exam creation, hidden answers, and server-side scoring
 const { data: adminUsers } = await adminApi.auth.admin.listUsers();

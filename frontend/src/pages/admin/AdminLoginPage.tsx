@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, ArrowRight, Lock, Mail, Shield } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Mail, Shield } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { BrandLogo, StatusBadge } from '@/components/ui';
+import { BrandLogo, PasswordInput, StatusBadge } from '@/components/ui';
 import { loginSchema, type LoginFormValues } from '@/lib/validation';
 
 export function AdminLoginPage() {
@@ -65,7 +65,7 @@ export function AdminLoginPage() {
               <BrandLogo to="/" size="lg" />
             </div>
             <div className="flex justify-center">
-              <StatusBadge tone="red">
+              <StatusBadge tone="violet">
                 <Shield className="h-3 w-3" /> ADMINISTRATOR LOGIN
               </StatusBadge>
             </div>
@@ -113,7 +113,7 @@ export function AdminLoginPage() {
             </div>
           )}
 
-          <div className="glass-card glow-border-red rounded-2xl p-6 sm:p-8 shadow-glass space-y-5">
+          <div className="glass-card glow-border-violet rounded-2xl p-6 sm:p-8 shadow-glass space-y-5">
             {errorMsg && (
               <div className="rounded-lg p-3 bg-[#FF1744]/10 border border-[#FF1744]/40 text-xs text-[#FF1744]">
                 {errorMsg}
@@ -137,21 +137,17 @@ export function AdminLoginPage() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-[#A0A0A0]">Admin Password</label>
-                <div className="relative">
-                  <Lock className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="password"
-                    placeholder="••••••••"
-                    {...register('password')}
-                    className="input-field pl-10"
-                  />
-                </div>
+                <PasswordInput
+                  showLeftIcon
+                  placeholder="••••••••"
+                  {...register('password')}
+                />
                 {errors.password && (
                   <p className="text-xs text-[#FF1744]">{errors.password.message}</p>
                 )}
               </div>
 
-              <button type="submit" disabled={isSubmitting} className="btn-danger w-full">
+              <button type="submit" disabled={isSubmitting} className="btn-admin w-full">
                 {isSubmitting ? 'Verifying Admin...' : 'Sign In to Admin Panel'}
                 <ArrowRight className="h-4 w-4" />
               </button>

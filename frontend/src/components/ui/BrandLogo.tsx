@@ -19,7 +19,7 @@ export function BrandLogo({ to = '/', size = 'md', subtitle }: BrandLogoProps) {
         className={`${iconBox} relative rounded-xl bg-[#101010] border border-[#242424] group-hover:border-[#39FF88]/50 flex items-center justify-center transition shadow-glow-green`}
       >
         <Cpu className="h-4 w-4 text-[#39FF88] animate-pulse-subtle" />
-        <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF1744]" />
+        <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-sky-400" />
       </div>
       <div>
         <div className={`${textSize} font-display font-bold tracking-tight text-white leading-none`}>

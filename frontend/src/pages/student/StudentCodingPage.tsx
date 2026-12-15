@@ -8,12 +8,19 @@ import {
   Flame,
   Lightbulb,
   Play,
+  RotateCcw,
   Send,
   Target,
   Terminal,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
+import {
+  ALL_CODING_LANGUAGES,
+  getStarterTemplate,
+  LANGUAGE_LABELS,
+  MONACO_LANG_MAP,
+} from '@/lib/codingLanguages';
 import { EmptyState, FilterBar, PageHeader, SkeletonCard, StatCard, StatusBadge } from '@/components/ui';
 import type {
   CodingCategory,
@@ -22,15 +29,6 @@ import type {
 } from '@/types/database';
 
 const CATEGORIES: CodingCategory[] = ['DSA', 'OOPS', 'DBMS', 'OS', 'CN', 'Languages'];
-
-const MONACO_LANG_MAP: Record<string, string> = {
-  python: 'python',
-  javascript: 'javascript',
-  cpp: 'cpp',
-  java: 'java',
-  c: 'c',
-  sql: 'sql',
-};
 
 interface ExecResult {
   status: string;
@@ -59,6 +57,7 @@ export function StudentCodingPage() {
   const [activeProblem, setActiveProblem] = useState<CodingProblemRow | null>(null);
   const [language, setLanguage] = useState('python');
   const [code, setCode] = useState('');
+  const [customStdin, setCustomStdin] = useState('');
   const [showHint, setShowHint] = useState(false);
   const [bottomTab, setBottomTab] = useState<'cases' | 'history'>('cases');
   const [running, setRunning] = useState(false);
@@ -77,25 +76,39 @@ export function StudentCodingPage() {
     setSubmissions((subRes.data as CodingSubmissionRow[]) || []);
     setStreak(lbRes.data?.current_streak ?? 0);
 
-    if (list.length > 0 && !activeProblem) {
+    if (list.length > 0) {
       const first = list[0];
-      setActiveProblem(first);
-      const firstLang = first.supported_languages[0] || 'python';
-      setLanguage(firstLang);
-      setCode(first.starter_code[firstLang] || `// Solve ${first.title}`);
+      setActiveProblem((prev) => {
+        if (prev) return prev;
+        const firstLang = first.is_sql ? 'sql' : first.supported_languages[0] || 'python';
+        setLanguage(firstLang);
+        setCode(getStarterTemplate(firstLang, first.title, first.starter_code));
+        return first;
+      });
     }
     setLoading(false);
-  }, [user?.id, activeProblem]);
+  }, [user?.id]);
 
   useEffect(() => {
     void loadData();
   }, [loadData]);
 
+  const availableLanguages = useMemo(() => {
+    if (!activeProblem) return [...ALL_CODING_LANGUAGES];
+    if (activeProblem.is_sql) return ['sql'];
+    return Array.from(new Set([...(activeProblem.supported_languages || []), ...ALL_CODING_LANGUAGES]));
+  }, [activeProblem]);
+
   const selectProblem = (p: CodingProblemRow) => {
     setActiveProblem(p);
     const lang = p.is_sql ? 'sql' : p.supported_languages[0] || 'python';
     setLanguage(lang);
-    setCode(p.starter_code[lang] || (p.is_sql ? 'SELECT * FROM employees LIMIT 10;' : `// ${p.title}`));
+    setCode(
+      p.is_sql
+        ? p.starter_code['sql'] || 'SELECT * FROM employees LIMIT 10;'
+        : getStarterTemplate(lang, p.title, p.starter_code)
+    );
+    setCustomStdin('');
     setShowHint(false);
     setExecResult(null);
   };
@@ -103,14 +116,20 @@ export function StudentCodingPage() {
   const handleLanguageChange = (nextLang: string) => {
     setLanguage(nextLang);
     if (activeProblem) {
-      setCode(
-        activeProblem.starter_code[nextLang] ||
-          `// Write your ${nextLang.toUpperCase()} solution for ${activeProblem.title}\n`
-      );
+      setCode(getStarterTemplate(nextLang, activeProblem.title, activeProblem.starter_code));
     }
   };
 
-  const runOrSubmit = async (mode: 'run' | 'submit') => {
+  const resetStarterCode = () => {
+    if (!activeProblem) return;
+    setCode(
+      activeProblem.is_sql
+        ? activeProblem.starter_code['sql'] || 'SELECT * FROM employees LIMIT 10;'
+        : getStarterTemplate(language, activeProblem.title, activeProblem.starter_code)
+    );
+  };
+
+  const runOrSubmit = async (mode: 'run' | 'submit', freeRun = false) => {
     if (!activeProblem) return;
     setRunning(true);
     setBottomTab('cases');
@@ -120,10 +139,22 @@ export function StudentCodingPage() {
         language,
         sourceCode: code,
         mode,
+        freeRun,
+        customStdin: mode === 'run' && (freeRun || customStdin.trim()) ? customStdin : undefined,
       },
     });
 
     if (error) {
+      let detail = error.message;
+      const errCtx = (error as { context?: Response }).context;
+      if (errCtx) {
+        try {
+          const text = await errCtx.text();
+          if (text) detail = `${detail} (${errCtx.status}: ${text.slice(0, 220)})`;
+        } catch {
+          // keep error.message
+        }
+      }
       setExecResult({
         status: 'Runtime Error',
         executionMode: activeProblem.is_sql ? 'sql_sandbox' : 'demo',
@@ -131,18 +162,22 @@ export function StudentCodingPage() {
         totalCases: 1,
         runtimeMs: 0,
         stdout: '',
-        stderr: error.message,
+        stderr: detail,
         results: [],
       });
     } else if (data) {
       setExecResult(data);
-      if (mode === 'submit') {
-        const { data: subRes } = await supabase
-          .from('coding_submissions')
-          .select('*')
-          .eq('user_id', user!.id)
-          .order('created_at', { ascending: false });
-        if (subRes) setSubmissions(subRes as CodingSubmissionRow[]);
+      if (mode === 'submit' && user?.id) {
+        const [subRes, lbRes] = await Promise.all([
+          supabase
+            .from('coding_submissions')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false }),
+          supabase.from('leaderboards').select('current_streak').eq('user_id', user.id).maybeSingle(),
+        ]);
+        if (subRes.data) setSubmissions(subRes.data as CodingSubmissionRow[]);
+        if (lbRes.data) setStreak(lbRes.data.current_streak ?? 0);
       }
     }
     setRunning(false);
@@ -414,30 +449,63 @@ export function StudentCodingPage() {
                     disabled={activeProblem.is_sql}
                     className="input-field py-1.5 px-2.5 text-xs w-auto"
                   >
-                    {activeProblem.supported_languages.map((l) => (
+                    {availableLanguages.map((l) => (
                       <option key={l} value={l}>
-                        {l.toUpperCase()}
+                        {LANGUAGE_LABELS[l] || l.toUpperCase()}
                       </option>
                     ))}
                   </select>
-                  <StatusBadge tone={activeProblem.is_sql ? 'green' : 'neutral'}>
-                    {activeProblem.is_sql ? 'SQL Sandbox' : 'Judge0 / Demo Mode'}
+                  <button
+                    type="button"
+                    onClick={resetStarterCode}
+                    title="Reset starter code"
+                    className="btn-secondary py-1.5 px-2.5 text-xs"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </button>
+                  <StatusBadge
+                    tone={
+                      activeProblem.is_sql || execResult?.executionMode === 'judge0'
+                        ? 'green'
+                        : execResult?.executionMode === 'demo'
+                        ? 'amber'
+                        : 'neutral'
+                    }
+                  >
+                    {activeProblem.is_sql
+                      ? 'SQL Sandbox'
+                      : execResult?.executionMode === 'judge0'
+                      ? 'Judge0 Live'
+                      : execResult?.executionMode === 'demo'
+                      ? 'Demo Mode'
+                      : 'Judge0 Compiler'}
                   </StatusBadge>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {!activeProblem.is_sql && (
+                    <button
+                      type="button"
+                      disabled={running}
+                      onClick={() => void runOrSubmit('run', true)}
+                      title="Compile and run your code with Custom Stdin without test-case assertions"
+                      className="btn-secondary py-1.5 px-3 text-xs"
+                    >
+                      <Terminal className="h-3.5 w-3.5" /> Compile &amp; Run
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={running}
-                    onClick={() => void runOrSubmit('run')}
+                    onClick={() => void runOrSubmit('run', false)}
                     className="btn-secondary py-1.5 px-3 text-xs"
                   >
-                    <Play className="h-3.5 w-3.5" /> Run
+                    <Play className="h-3.5 w-3.5" /> Run Cases
                   </button>
                   <button
                     type="button"
                     disabled={running}
-                    onClick={() => void runOrSubmit('submit')}
+                    onClick={() => void runOrSubmit('submit', false)}
                     className="btn-primary py-1.5 px-3 text-xs"
                   >
                     <Send className="h-3.5 w-3.5" /> {running ? 'Running...' : 'Submit'}
@@ -502,11 +570,26 @@ export function StudentCodingPage() {
             </div>
 
             {bottomTab === 'cases' ? (
-              !execResult ? (
-                <p className="text-xs text-[#A0A0A0]">
-                  Click <strong>Run</strong> to test against sample cases or <strong>Submit</strong> to record your submission.
-                </p>
-              ) : (
+              <div className="space-y-3">
+                {!activeProblem.is_sql && (
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-mono text-[#A0A0A0]">
+                      Custom Stdin (used by Compile &amp; Run, or overrides Run Cases input — read stdin &amp; print stdout for live compilation)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={customStdin}
+                      onChange={(e) => setCustomStdin(e.target.value)}
+                      placeholder="Optional stdin input (e.g. 192.168.1.1)..."
+                      className="input-field font-mono text-xs"
+                    />
+                  </div>
+                )}
+                {!execResult ? (
+                  <p className="text-xs text-[#A0A0A0]">
+                    Click <strong>Run</strong> to test against sample cases or <strong>Submit</strong> to record your submission.
+                  </p>
+                ) : (
                 <div className="space-y-3">
                   {execResult.stderr && (
                     <pre className="p-3 rounded-xl bg-[#FF1744]/10 border border-[#FF1744]/30 text-xs font-mono text-[#FF1744] overflow-x-auto">
@@ -540,7 +623,8 @@ export function StudentCodingPage() {
                     ))}
                   </div>
                 </div>
-              )
+                )}
+              </div>
             ) : activeProblemHistory.length === 0 ? (
               <p className="text-xs text-[#A0A0A0]">No submissions recorded for this problem yet.</p>
             ) : (

@@ -3,6 +3,7 @@ import { Code2, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { EmptyState, FilterBar, Modal, PageHeader, SkeletonTable, StatusBadge } from '@/components/ui';
+import { ALL_CODING_LANGUAGES } from '@/lib/codingLanguages';
 import type { CodingCategory, CodingProblemRow } from '@/types/database';
 
 const CATS: CodingCategory[] = ['DSA', 'OOPS', 'DBMS', 'OS', 'CN', 'Languages'];
@@ -54,7 +55,7 @@ export function AdminCodingPage() {
       description: description.trim(),
       examples: [{ input: sampleInput, output: sampleExpected }],
       test_cases: [{ input: sampleInput, expected: sampleExpected }],
-      supported_languages: isSql ? ['sql'] : ['python', 'javascript', 'cpp', 'java', 'c'],
+      supported_languages: isSql ? ['sql'] : [...ALL_CODING_LANGUAGES],
       starter_code: isSql
         ? { sql: 'SELECT * FROM employees LIMIT 5;' }
         : { python: 'def solve():\n    pass', javascript: 'function solve() {\n}' },
@@ -79,10 +80,11 @@ export function AdminCodingPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="CODING BANK"
+        accent="violet"
         title="Coding Question Management"
         description={`Manage ${problems.length} coding and SQL problems across DSA, OOPS, DBMS, OS, CN, and Languages.`}
         actions={
-          <button type="button" onClick={() => setModalOpen(true)} className="btn-primary">
+          <button type="button" onClick={() => setModalOpen(true)} className="btn-admin">
             <Plus className="h-4 w-4" /> Add Problem
           </button>
         }

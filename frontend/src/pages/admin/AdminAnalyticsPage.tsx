@@ -93,6 +93,7 @@ export function AdminAnalyticsPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="CAMPUS ANALYTICS"
+        accent="violet"
         title="Platform Analytics & Telemetry"
         description="Real-time metrics computed directly from PostgreSQL across academics, coding, and placements."
       />
@@ -145,7 +146,7 @@ export function AdminAnalyticsPage() {
                     color: '#FFFFFF',
                   }}
                 />
-                <Bar dataKey="count" fill="#FF1744" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" fill="#8B5CF6" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

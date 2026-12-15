@@ -62,10 +62,10 @@ export function ProtectedRoute({
   if (profile.role === 'faculty' && !profile.is_approved) {
     return (
       <div className="min-h-screen cyber-grid-bg flex items-center justify-center p-4">
-        <div className="glass-card max-w-lg w-full rounded-2xl p-8 border-[#FF1744]/30 space-y-5">
+        <div className="glass-card glow-border-amber max-w-lg w-full rounded-2xl p-8 space-y-5">
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-xl bg-[#FF1744]/10 border border-[#FF1744]/40 flex items-center justify-center">
-              <Clock className="h-5 w-5 text-[#FF1744]" />
+            <div className="h-11 w-11 rounded-xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center">
+              <Clock className="h-5 w-5 text-amber-300" />
             </div>
             <div>
               <h1 className="text-xl font-display font-bold">Faculty Approval Pending</h1>
@@ -77,14 +77,14 @@ export function ProtectedRoute({
             Faculty management tools remain locked until an admin approves your profile.
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#242424]">
-            <span className="text-xs font-mono text-[#FF1744]">STATUS: PENDING_ADMIN_APPROVAL</span>
+            <span className="text-xs font-mono text-amber-300">STATUS: PENDING_ADMIN_APPROVAL</span>
             <div className="flex items-center gap-2">
               <button
                 onClick={async () => {
                   await signOut();
                   navigate('/admin');
                 }}
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#FF1744]/15 border border-[#FF1744]/40 hover:bg-[#FF1744]/25 text-xs text-[#FF1744]"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-500/15 border border-violet-500/40 hover:bg-violet-500/25 text-xs text-violet-300 transition"
               >
                 <Shield className="h-3.5 w-3.5" /> Admin Login
               </button>

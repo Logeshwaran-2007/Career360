@@ -126,6 +126,7 @@ export function FacultyAssignmentsPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="FACULTY ASSIGNMENTS"
+        accent="blue"
         title="Assignment Management"
         description="Create coursework tasks, attach reference briefs, and manage deadlines."
         actions={
@@ -133,7 +134,7 @@ export function FacultyAssignmentsPage() {
             <Link to="/faculty/submissions" className="btn-secondary">
               <FileCheck2 className="h-4 w-4" /> Review Submissions
             </Link>
-            <button type="button" onClick={() => setModalOpen(true)} className="btn-primary">
+            <button type="button" onClick={() => setModalOpen(true)} className="btn-faculty">
               <Plus className="h-4 w-4" /> Create Assignment
             </button>
           </>

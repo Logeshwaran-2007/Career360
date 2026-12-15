@@ -50,6 +50,7 @@ export function AdminDepartmentsPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="ACADEMIC CATALOG"
+        accent="violet"
         title="Department Management"
         description="Manage institutional departments."
         actions={
@@ -62,7 +63,7 @@ export function AdminDepartmentsPage() {
               setDescription('');
               setModalOpen(true);
             }}
-            className="btn-primary"
+            className="btn-admin"
           >
             <Plus className="h-4 w-4" /> Add Department
           </button>

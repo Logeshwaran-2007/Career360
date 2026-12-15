@@ -185,16 +185,14 @@ export interface PlacementReadinessBreakdown {
   overallScore: number;
   resumeScore: number;
   codingScore: number;
-  aptitudeScore: number;
   skillScore: number;
   academicCareerScore: number;
 }
 
 export async function computeLivePlacementReadiness(userId: string): Promise<PlacementReadinessBreakdown> {
-  const [resumesRes, lbRes, puzzleRes, spRes, skillsReqRes, appsRes, attRes] = await Promise.all([
+  const [resumesRes, lbRes, spRes, skillsReqRes, appsRes, attRes] = await Promise.all([
     supabase.from('resumes').select('completeness_score').eq('user_id', userId),
-    supabase.from('leaderboards').select('problems_solved, puzzles_solved').eq('user_id', userId).maybeSingle(),
-    supabase.from('puzzle_attempts').select('is_correct').eq('user_id', userId),
+    supabase.from('leaderboards').select('problems_solved').eq('user_id', userId).maybeSingle(),
     supabase.from('student_profiles').select('cgpa, technical_skills').eq('user_id', userId).maybeSingle(),
     supabase.from('skill_requirements').select('skills(name)'),
     supabase.from('job_applications').select('status').eq('student_id', userId),
@@ -206,13 +204,6 @@ export async function computeLivePlacementReadiness(userId: string): Promise<Pla
 
   const problemsSolved = lbRes.data?.problems_solved ?? 0;
   const codingScore = Math.min(100, Math.round((problemsSolved / 20) * 100));
-
-  const pAttempts = puzzleRes.data || [];
-  const pCorrect = pAttempts.filter((p) => p.is_correct).length;
-  const aptitudeScore =
-    pAttempts.length > 0
-      ? Math.round((pCorrect / pAttempts.length) * 70 + Math.min(30, pCorrect * 3))
-      : 0;
 
   const userSkills = new Set(
     (spRes.data?.technical_skills || []).map((s: string) => s.toLowerCase().trim())
@@ -237,10 +228,9 @@ export async function computeLivePlacementReadiness(userId: string): Promise<Pla
   const academicCareerScore = Math.min(100, cgpaPart + attPart + appsPart);
 
   const overallScore = Math.round(
-    bestResume * 0.25 +
-      codingScore * 0.25 +
-      aptitudeScore * 0.15 +
-      skillScore * 0.2 +
+    bestResume * 0.3 +
+      codingScore * 0.3 +
+      skillScore * 0.25 +
       academicCareerScore * 0.15
   );
 
@@ -248,7 +238,6 @@ export async function computeLivePlacementReadiness(userId: string): Promise<Pla
     overallScore,
     resumeScore: bestResume,
     codingScore,
-    aptitudeScore,
     skillScore,
     academicCareerScore,
   };

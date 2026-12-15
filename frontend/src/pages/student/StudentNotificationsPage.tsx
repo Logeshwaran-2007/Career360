@@ -26,7 +26,6 @@ const CATEGORIES = [
   'job',
   'interview',
   'feedback',
-  'puzzle',
   'system',
 ];
 
@@ -88,7 +87,7 @@ export function StudentNotificationsPage() {
       <PageHeader
         tag="NOTIFICATION CENTER"
         title="Unified Notifications"
-        description={`${unreadCount} unread notification(s) across academics, deadlines, exams, puzzles, and placements.`}
+        description={`${unreadCount} unread notification(s) across academics, deadlines, exams, and placements.`}
         actions={
           <>
             <button
@@ -133,7 +132,7 @@ export function StudentNotificationsPage() {
         <EmptyState
           icon={Bell}
           title="No notifications in this view"
-          description="You're caught up across notes, assignments, exams, timetables, puzzles, and jobs."
+          description="You're caught up across notes, assignments, exams, timetables, and jobs."
         />
       ) : (
         <div className="space-y-2.5">

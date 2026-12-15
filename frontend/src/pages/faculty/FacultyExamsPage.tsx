@@ -150,10 +150,11 @@ export function FacultyExamsPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="FACULTY ASSESSMENTS"
+        accent="blue"
         title="Exam Creation & Question Builder"
         description="Build timed MCQ & coding exams, schedule windows, and publish to sections."
         actions={
-          <button type="button" onClick={() => setExamModalOpen(true)} className="btn-primary">
+          <button type="button" onClick={() => setExamModalOpen(true)} className="btn-faculty">
             <Plus className="h-4 w-4" /> Create Exam
           </button>
         }

@@ -62,6 +62,7 @@ export function FacultyOverviewPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="FACULTY PORTAL"
+        accent="blue"
         title={`Welcome, ${profile?.full_name || 'Faculty'}`}
         description={`${facultyProfile?.designation || 'Faculty'} • ID: ${facultyProfile?.faculty_code || '—'}`}
         actions={
@@ -69,7 +70,7 @@ export function FacultyOverviewPage() {
             <Link to="/faculty/notes" className="btn-secondary">
               <UploadCloud className="h-4 w-4" /> Upload Notes
             </Link>
-            <Link to="/faculty/attendance" className="btn-primary">
+            <Link to="/faculty/attendance" className="btn-faculty">
               <CheckSquare className="h-4 w-4" /> Mark Attendance
             </Link>
           </>
@@ -77,18 +78,18 @@ export function FacultyOverviewPage() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard label="Assigned Sections" value={counts.subjects} icon={Users} tone="green" loading={loading} />
+        <StatCard label="Assigned Sections" value={counts.subjects} icon={Users} tone="blue" loading={loading} />
         <StatCard label="Uploaded Notes" value={counts.notes} icon={BookOpen} tone="neutral" loading={loading} />
-        <StatCard label="Published Assignments" value={counts.assignments} icon={ClipboardCheck} tone="red" loading={loading} />
+        <StatCard label="Published Assignments" value={counts.assignments} icon={ClipboardCheck} tone="amber" loading={loading} />
         <StatCard label="Student Submissions" value={counts.submissions} icon={CheckSquare} tone="green" loading={loading} />
       </div>
 
       <div className="glass-card rounded-2xl p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-display font-semibold flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-[#39FF88]" /> Today&apos;s Teaching Schedule
+            <Calendar className="h-4 w-4 text-sky-400" /> Today&apos;s Teaching Schedule
           </h2>
-          <Link to="/faculty/timetable" className="text-xs text-[#39FF88] hover:underline">
+          <Link to="/faculty/timetable" className="text-xs text-sky-400 hover:underline">
             Full timetable →
           </Link>
         </div>
@@ -104,7 +105,7 @@ export function FacultyOverviewPage() {
             {todayClasses.map((c) => (
               <div key={c.id} className="p-4 rounded-xl bg-[#0B0B0B] border border-[#242424] flex justify-between items-center text-xs">
                 <div>
-                  <p className="font-mono text-[#39FF88]">
+                  <p className="font-mono text-sky-400">
                     {c.start_time.slice(0, 5)} – {c.end_time.slice(0, 5)}
                   </p>
                   <p className="font-semibold text-white mt-0.5">

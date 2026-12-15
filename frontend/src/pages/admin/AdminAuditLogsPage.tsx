@@ -43,6 +43,7 @@ export function AdminAuditLogsPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="SECURITY AUDIT"
+        accent="violet"
         title="Immutable Audit Logs"
         description="Tamper-resistant audit trail for admin governance, role changes, faculty approvals, and attendance edits."
       />

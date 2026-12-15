@@ -270,10 +270,11 @@ export function FacultyNotesPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="FACULTY NOTES"
+        accent="blue"
         title="Notes Upload & Management"
         description="Upload study materials scoped by department, course, semester, and section (or All Sections)."
         actions={
-          <button type="button" onClick={openCreateModal} className="btn-primary">
+          <button type="button" onClick={openCreateModal} className="btn-faculty">
             <Plus className="h-4 w-4" /> Upload Notes
           </button>
         }

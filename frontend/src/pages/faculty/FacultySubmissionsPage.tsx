@@ -103,6 +103,7 @@ export function FacultySubmissionsPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="SUBMISSION REVIEW"
+        accent="blue"
         title="Grade Student Submissions"
         description="Inspect submitted work, download files securely, and publish marks & feedback."
         actions={

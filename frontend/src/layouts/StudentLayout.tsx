@@ -12,7 +12,6 @@ import {
   Kanban,
   LayoutDashboard,
   MessageSquare,
-  Puzzle,
   Settings,
   Target,
   Trophy,
@@ -48,7 +47,6 @@ const STUDENT_GROUPS: NavGroup[] = [
     title: 'Practice & System',
     items: [
       { label: 'Coding Platform', to: '/student/coding', icon: Code2 },
-      { label: 'Daily Puzzles', to: '/student/puzzles', icon: Puzzle },
       { label: 'Leaderboard', to: '/student/leaderboard', icon: Trophy },
       { label: 'Notifications', to: '/student/notifications', icon: Bell },
       { label: 'Settings', to: '/student/settings', icon: Settings },

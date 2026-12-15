@@ -137,6 +137,7 @@ export function FacultyAttendancePage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="ATTENDANCE & AUDIT"
+        accent="blue"
         title="Attendance Management"
         description="Mark or update class attendance with automatic backend audit trail logging."
         actions={

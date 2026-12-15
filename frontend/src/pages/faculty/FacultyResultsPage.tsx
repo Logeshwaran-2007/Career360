@@ -64,6 +64,7 @@ export function FacultyResultsPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="EXAM RESULTS"
+        accent="blue"
         title="Assessment Results & Publishing"
         description="Inspect student exam scores and authorize result visibility."
         actions={

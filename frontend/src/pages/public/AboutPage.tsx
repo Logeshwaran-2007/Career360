@@ -22,7 +22,7 @@ const ARCHITECTURE_LAYERS = [
   {
     icon: Server,
     title: 'Isolated Sensitive Execution',
-    desc: 'Exam grading, puzzle scoring, timetable conflict detection, Judge0 code execution, AI suggestions, and read-only SQL practice execute server-side in isolated contexts.',
+    desc: 'Exam grading, timetable conflict detection, Judge0 code execution, AI suggestions, and read-only SQL practice execute server-side in isolated contexts.',
   },
 ];
 
@@ -60,7 +60,7 @@ export function AboutPage() {
 
         <div className="glass-card rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-[#242424]">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-mono text-[#FF1744]">
+            <div className="flex items-center gap-2 text-xs font-mono text-violet-400">
               <Layers className="h-4 w-4" /> FOUR DEDICATED PORTALS
             </div>
             <h3 className="text-xl font-display font-bold">

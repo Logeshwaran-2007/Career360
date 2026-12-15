@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, CheckCircle2, KeyRound, Lock } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, KeyRound } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { PublicLayout } from '@/layouts/PublicLayout';
+import { PasswordInput } from '@/components/ui';
 import { resetPasswordSchema } from '@/lib/validation';
 
 export function ResetPasswordPage() {
@@ -109,15 +110,11 @@ export function ResetPasswordPage() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-[#A0A0A0]">New Password</label>
-                <div className="relative">
-                  <Lock className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="password"
-                    placeholder="Minimum 8 characters"
-                    {...register('password')}
-                    className="input-field pl-10"
-                  />
-                </div>
+                <PasswordInput
+                  showLeftIcon
+                  placeholder="Minimum 8 characters"
+                  {...register('password')}
+                />
                 {errors.password && (
                   <p className="text-xs text-[#FF1744]">{errors.password.message}</p>
                 )}
@@ -125,15 +122,11 @@ export function ResetPasswordPage() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-[#A0A0A0]">Confirm Password</label>
-                <div className="relative">
-                  <Lock className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="password"
-                    placeholder="Re-enter new password"
-                    {...register('confirmPassword')}
-                    className="input-field pl-10"
-                  />
-                </div>
+                <PasswordInput
+                  showLeftIcon
+                  placeholder="Re-enter new password"
+                  {...register('confirmPassword')}
+                />
                 {errors.confirmPassword && (
                   <p className="text-xs text-[#FF1744]">{errors.confirmPassword.message}</p>
                 )}

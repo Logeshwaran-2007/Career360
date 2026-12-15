@@ -17,6 +17,9 @@ export default {
         neon: {
           red: '#FF1744',
           green: '#39FF88',
+          blue: '#38BDF8',
+          violet: '#8B5CF6',
+          amber: '#F59E0B',
         },
         text: {
           primary: '#FFFFFF',
@@ -30,6 +33,9 @@ export default {
       },
       boxShadow: {
         'glow-green': '0 0 22px rgba(57, 255, 136, 0.14)',
+        'glow-blue': '0 0 22px rgba(56, 189, 248, 0.14)',
+        'glow-violet': '0 0 22px rgba(139, 92, 246, 0.16)',
+        'glow-amber': '0 0 22px rgba(245, 158, 11, 0.14)',
         'glow-red': '0 0 22px rgba(255, 23, 68, 0.14)',
         glass: '0 8px 32px rgba(0, 0, 0, 0.5)',
       },

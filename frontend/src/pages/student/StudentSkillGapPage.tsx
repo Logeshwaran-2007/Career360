@@ -65,7 +65,7 @@ export function StudentSkillGapPage() {
       <PageHeader
         tag="READINESS & GAPS"
         title="Skill Gap Analyzer & Placement Readiness"
-        description="Live readiness score computed from your resume, coding, puzzles, skills, academics, and applications."
+        description="Live readiness score computed from your resume, coding, skills, academics, and applications."
         actions={
           <select
             value={selectedRole}
@@ -92,7 +92,7 @@ export function StudentSkillGapPage() {
         />
         <StatCard label="Resume Score" value={`${readiness?.resumeScore ?? 0}%`} icon={Target} tone="neutral" loading={loading} />
         <StatCard label="Coding Readiness" value={`${readiness?.codingScore ?? 0}%`} icon={Target} tone="green" loading={loading} />
-        <StatCard label="Aptitude / Puzzles" value={`${readiness?.aptitudeScore ?? 0}%`} icon={Target} tone="neutral" loading={loading} />
+        <StatCard label="Academic & Career" value={`${readiness?.academicCareerScore ?? 0}%`} icon={Target} tone="neutral" loading={loading} />
         <StatCard label="Role Skill Match" value={`${roleMatchPct}%`} icon={Target} tone={roleMatchPct >= 65 ? 'green' : 'red'} loading={loading} />
       </div>
 

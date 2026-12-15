@@ -6,3 +6,4 @@ export { EmptyState } from './EmptyState';
 export { SkeletonCard, SkeletonTable } from './Skeleton';
 export { FilterBar } from './FilterBar';
 export { Modal } from './Modal';
+export { PasswordInput } from './PasswordInput';

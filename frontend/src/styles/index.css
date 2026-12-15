@@ -11,6 +11,7 @@
     background-color: #050505;
     color: #ffffff;
     font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
 
   * {
@@ -22,18 +23,20 @@
 .cyber-grid-bg {
   background-color: #050505;
   background-image:
-    radial-gradient(circle at 18% 0%, rgba(57, 255, 136, 0.055), transparent 38%),
-    radial-gradient(circle at 82% 8%, rgba(255, 23, 68, 0.055), transparent 38%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    radial-gradient(circle at 15% 0%, rgba(57, 255, 136, 0.055), transparent 40%),
+    radial-gradient(circle at 85% 6%, rgba(56, 189, 248, 0.05), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.04), transparent 45%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
 }
 
 @layer components {
   .glass-card {
-    background: rgba(16, 16, 16, 0.88);
-    backdrop-filter: blur(12px);
+    background: linear-gradient(180deg, rgba(20, 20, 22, 0.92) 0%, rgba(14, 14, 16, 0.9) 100%);
+    backdrop-filter: blur(14px);
     border: 1px solid #242424;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 10px 30px rgba(0, 0, 0, 0.4);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
 
@@ -43,7 +46,22 @@
 
   .glow-border-green {
     border-color: rgba(57, 255, 136, 0.35);
-    box-shadow: 0 0 18px rgba(57, 255, 136, 0.09);
+    box-shadow: inset 0 1px 0 rgba(57, 255, 136, 0.1), 0 0 22px rgba(57, 255, 136, 0.09);
+  }
+
+  .glow-border-blue {
+    border-color: rgba(56, 189, 248, 0.35);
+    box-shadow: inset 0 1px 0 rgba(56, 189, 248, 0.1), 0 0 22px rgba(56, 189, 248, 0.09);
+  }
+
+  .glow-border-violet {
+    border-color: rgba(139, 92, 246, 0.38);
+    box-shadow: inset 0 1px 0 rgba(139, 92, 246, 0.12), 0 0 22px rgba(139, 92, 246, 0.1);
+  }
+
+  .glow-border-amber {
+    border-color: rgba(245, 158, 11, 0.35);
+    box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.1), 0 0 22px rgba(245, 158, 11, 0.09);
   }
 
   .glow-border-red {
@@ -52,18 +70,30 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#39FF88] px-4 py-2.5 text-sm font-semibold text-[#050505] transition hover:bg-[#39FF88]/90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#39FF88] px-4 py-2.5 text-sm font-semibold text-[#050505] transition hover:bg-[#39FF88]/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-faculty {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#38BDF8] px-4 py-2.5 text-sm font-semibold text-[#050505] transition hover:bg-[#38BDF8]/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-placement {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-4 py-2.5 text-sm font-semibold text-[#050505] transition hover:bg-[#F59E0B]/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-admin {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#8B5CF6]/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#FF1744] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF1744]/90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF1744] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF1744]/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#242424] bg-[#0B0B0B] px-4 py-2.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-[#141414] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#242424] bg-[#0B0B0B] px-4 py-2.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-[#161618] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-[#242424] bg-[#0B0B0B] px-3 py-2.5 text-sm text-white placeholder:text-[#A0A0A0]/60 transition focus:border-[#39FF88] focus:outline-none;
+    @apply w-full rounded-xl border border-[#242424] bg-[#0B0B0B] px-3 py-2.5 text-sm text-white placeholder:text-[#A0A0A0]/60 transition focus:border-[#39FF88] focus:ring-2 focus:ring-[#39FF88]/15 focus:outline-none;
   }
 }

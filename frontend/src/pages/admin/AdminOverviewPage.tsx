@@ -74,6 +74,7 @@ export function AdminOverviewPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="SUPER ADMIN CONTROL"
+        accent="violet"
         title="Platform Command Center"
         description="Server-audited governance for users, faculty approvals, academic catalog, and analytics."
         actions={
@@ -81,7 +82,7 @@ export function AdminOverviewPage() {
             <Link to="/admin/faculty-approval" className="btn-secondary">
               <UserCheck className="h-4 w-4" /> Approvals
             </Link>
-            <Link to="/admin/audit-logs" className="btn-danger">
+            <Link to="/admin/audit-logs" className="btn-admin">
               <Activity className="h-4 w-4" /> Full Audit Logs
             </Link>
           </>
@@ -90,9 +91,15 @@ export function AdminOverviewPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard label="Students" value={counts.students} icon={Users} tone="green" loading={loading} />
-        <StatCard label="Faculty Members" value={counts.faculty} icon={Shield} tone="neutral" loading={loading} />
-        <StatCard label="Pending Approvals" value={counts.pendingFaculty} icon={UserCheck} tone="red" loading={loading} />
-        <StatCard label="Departments" value={counts.departments} icon={Building2} tone="green" loading={loading} />
+        <StatCard label="Faculty Members" value={counts.faculty} icon={Shield} tone="blue" loading={loading} />
+        <StatCard
+          label="Pending Approvals"
+          value={counts.pendingFaculty}
+          icon={UserCheck}
+          tone={counts.pendingFaculty > 0 ? 'amber' : 'violet'}
+          loading={loading}
+        />
+        <StatCard label="Departments" value={counts.departments} icon={Building2} tone="violet" loading={loading} />
       </div>
 
       {statusMsg && (
@@ -105,7 +112,7 @@ export function AdminOverviewPage() {
         <div className="glass-card rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-display font-semibold">Faculty Approval Queue</h2>
-            <StatusBadge tone={counts.pendingFaculty > 0 ? 'red' : 'green'}>
+            <StatusBadge tone={counts.pendingFaculty > 0 ? 'amber' : 'green'}>
               {counts.pendingFaculty} Pending
             </StatusBadge>
           </div>
@@ -126,7 +133,7 @@ export function AdminOverviewPage() {
                       {f.email} • {f.faculty_profiles?.designation || 'Faculty'}
                     </p>
                     <div className="mt-1.5">
-                      <StatusBadge tone={f.is_approved ? 'green' : 'red'}>
+                      <StatusBadge tone={f.is_approved ? 'green' : 'amber'}>
                         {f.is_approved ? 'APPROVED' : 'PENDING'}
                       </StatusBadge>
                     </div>
@@ -158,7 +165,7 @@ export function AdminOverviewPage() {
 
         <div className="glass-card rounded-2xl p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#39FF88]" />
+            <Activity className="h-4 w-4 text-violet-400" />
             <h2 className="text-base font-display font-semibold">Recent Security Audit Logs</h2>
           </div>
           {loading ? (
@@ -173,7 +180,7 @@ export function AdminOverviewPage() {
                   className="p-3 rounded-lg bg-[#0B0B0B] border border-[#242424] text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between font-mono">
-                    <span className="text-[#39FF88]">{log.action}</span>
+                    <span className="text-violet-300">{log.action}</span>
                     <span className="text-[#A0A0A0]">
                       {new Date(log.created_at).toLocaleString()}
                     </span>

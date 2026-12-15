@@ -8,8 +8,8 @@ import {
   Code2,
   GraduationCap,
   LayoutDashboard,
-  Puzzle,
   ShieldCheck,
+  Sliders,
   UserCheck,
   Users,
 } from 'lucide-react';
@@ -32,6 +32,7 @@ const ADMIN_GROUPS: NavGroup[] = [
       { label: 'Departments', to: '/admin/departments', icon: Building2 },
       { label: 'Courses', to: '/admin/courses', icon: GraduationCap },
       { label: 'Subjects', to: '/admin/subjects', icon: BookMarked },
+      { label: 'Student Format', to: '/admin/student-format', icon: Sliders },
       { label: 'Timetable Mgmt', to: '/admin/timetables', icon: Calendar },
     ],
   },
@@ -39,7 +40,6 @@ const ADMIN_GROUPS: NavGroup[] = [
     title: 'Career & Practice',
     items: [
       { label: 'Job Management', to: '/admin/jobs', icon: Briefcase },
-      { label: 'Puzzle Management', to: '/admin/puzzles', icon: Puzzle },
       { label: 'Coding Questions', to: '/admin/coding', icon: Code2 },
       { label: 'Platform Analytics', to: '/admin/analytics', icon: BarChart3 },
     ],
@@ -65,7 +65,7 @@ export function AdminLayout() {
   return (
     <PortalShell
       portalLabel={isPlacement ? 'Placement Portal' : 'Admin Control'}
-      portalTone="red"
+      portalTone={isPlacement ? 'amber' : 'violet'}
       groups={isPlacement ? PLACEMENT_GROUPS : ADMIN_GROUPS}
     />
   );

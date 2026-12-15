@@ -4,6 +4,7 @@ frontend/dist/
 .env
 frontend/.env
 supabase/.env
+supabase/functions/.env
 supabase/.branches/
 supabase/.temp/
 .DS_Store

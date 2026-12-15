@@ -2,11 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, ArrowRight, KeyRound, Lock, Mail, Shield, Terminal } from 'lucide-react';
+import { AlertTriangle, ArrowRight, KeyRound, Mail, Shield, Terminal } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
+import {
+  DEFAULT_STUDENT_REGISTRATION_FORMAT,
+  fetchStudentRegistrationFormat,
+} from '@/services/academics';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { BrandLogo, StatusBadge } from '@/components/ui';
+import { BrandLogo, PasswordInput, StatusBadge } from '@/components/ui';
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -19,7 +23,7 @@ const PORTAL_HINTS: Record<PortalTab, { label: string; placeholder: string; note
   student: {
     label: 'Student',
     placeholder: 'student@career360.edu',
-    note: 'Access coursework, notes, coding arena, daily puzzles, resume builder, and job tracker.',
+    note: 'Access coursework, notes, coding arena, resume builder, and job tracker.',
   },
   faculty: {
     label: 'Faculty',
@@ -48,6 +52,7 @@ export function LoginPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [forgotMode, setForgotMode] = useState(false);
+  const [studentFormat, setStudentFormat] = useState(DEFAULT_STUDENT_REGISTRATION_FORMAT);
 
   const {
     register,
@@ -62,6 +67,10 @@ export function LoginPage() {
   const forgotForm = useForm<{ email: string }>({
     resolver: zodResolver(forgotPasswordSchema),
   });
+
+  useEffect(() => {
+    void fetchStudentRegistrationFormat().then(setStudentFormat);
+  }, []);
 
   useEffect(() => {
     const p = searchParams.get('portal') as PortalTab | null;
@@ -117,7 +126,17 @@ export function LoginPage() {
               <BrandLogo to="" size="lg" />
             </div>
             <div className="flex justify-center">
-              <StatusBadge tone={portalTab === 'admin' || portalTab === 'placement' ? 'red' : 'green'}>
+              <StatusBadge
+                tone={
+                  portalTab === 'admin'
+                    ? 'violet'
+                    : portalTab === 'placement'
+                    ? 'amber'
+                    : portalTab === 'faculty'
+                    ? 'blue'
+                    : 'green'
+                }
+              >
                 <Terminal className="h-3 w-3" /> {PORTAL_HINTS[portalTab].label.toUpperCase()} PORTAL LOGIN
               </StatusBadge>
             </div>
@@ -139,7 +158,17 @@ export function LoginPage() {
             </div>
           )}
 
-          <div className="glass-card glow-border-green rounded-2xl p-6 sm:p-8 shadow-glass space-y-5">
+          <div
+            className={`glass-card rounded-2xl p-6 sm:p-8 shadow-glass space-y-5 ${
+              portalTab === 'admin'
+                ? 'glow-border-violet'
+                : portalTab === 'placement'
+                ? 'glow-border-amber'
+                : portalTab === 'faculty'
+                ? 'glow-border-blue'
+                : 'glow-border-green'
+            }`}
+          >
             {/* Portal Role Switcher */}
             <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[#0B0B0B] border border-[#242424]">
               {(Object.keys(PORTAL_HINTS) as PortalTab[]).map((tab) => (
@@ -153,8 +182,12 @@ export function LoginPage() {
                   }}
                   className={`py-1.5 rounded-lg text-xs font-medium transition ${
                     portalTab === tab
-                      ? tab === 'admin' || tab === 'placement'
-                        ? 'bg-[#FF1744] text-white'
+                      ? tab === 'admin'
+                        ? 'bg-[#8B5CF6] text-white font-semibold'
+                        : tab === 'placement'
+                        ? 'bg-[#F59E0B] text-[#050505] font-semibold'
+                        : tab === 'faculty'
+                        ? 'bg-[#38BDF8] text-[#050505] font-semibold'
                         : 'bg-[#39FF88] text-[#050505] font-semibold'
                       : 'text-[#A0A0A0] hover:text-white'
                   }`}
@@ -167,12 +200,18 @@ export function LoginPage() {
             <div className="rounded-xl p-3 bg-[#0B0B0B] border border-[#242424] text-xs text-[#A0A0A0] flex items-start gap-2">
               <Shield
                 className={`h-4 w-4 shrink-0 mt-0.5 ${
-                  portalTab === 'admin' || portalTab === 'placement'
-                    ? 'text-[#FF1744]'
+                  portalTab === 'admin'
+                    ? 'text-violet-400'
+                    : portalTab === 'placement'
+                    ? 'text-amber-400'
+                    : portalTab === 'faculty'
+                    ? 'text-sky-400'
                     : 'text-[#39FF88]'
                 }`}
               />
-              <span>{PORTAL_HINTS[portalTab].note}</span>
+              <span>
+                {portalTab === 'student' ? studentFormat.login_hint : PORTAL_HINTS[portalTab].note}
+              </span>
             </div>
 
             {errorMsg && (
@@ -194,7 +233,11 @@ export function LoginPage() {
                     <Mail className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="email"
-                      placeholder={PORTAL_HINTS[portalTab].placeholder}
+                      placeholder={
+                        portalTab === 'student'
+                          ? studentFormat.email_placeholder || PORTAL_HINTS.student.placeholder
+                          : PORTAL_HINTS[portalTab].placeholder
+                      }
                       {...register('email')}
                       className="input-field pl-10"
                     />
@@ -219,21 +262,29 @@ export function LoginPage() {
                       Forgot password?
                     </button>
                   </div>
-                  <div className="relative">
-                    <Lock className="h-4 w-4 text-[#A0A0A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="password"
-                      placeholder="••••••••"
-                      {...register('password')}
-                      className="input-field pl-10"
-                    />
-                  </div>
+                  <PasswordInput
+                    showLeftIcon
+                    placeholder="••••••••"
+                    {...register('password')}
+                  />
                   {errors.password && (
                     <p className="text-xs text-[#FF1744]">{errors.password.message}</p>
                   )}
                 </div>
 
-                <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={`w-full ${
+                    portalTab === 'admin'
+                      ? 'btn-admin'
+                      : portalTab === 'placement'
+                      ? 'btn-placement'
+                      : portalTab === 'faculty'
+                      ? 'btn-faculty'
+                      : 'btn-primary'
+                  }`}
+                >
                   {isSubmitting ? 'Authenticating...' : `Sign In as ${PORTAL_HINTS[portalTab].label}`}
                   <ArrowRight className="h-4 w-4" />
                 </button>
@@ -284,7 +335,7 @@ export function LoginPage() {
               <Link to="/register/student" className="hover:text-[#39FF88] transition">
                 Register as Student →
               </Link>
-              <Link to="/register/faculty" className="hover:text-[#FF1744] transition">
+              <Link to="/register/faculty" className="hover:text-sky-400 transition">
                 Request Faculty Access →
               </Link>
             </div>

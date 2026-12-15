@@ -53,6 +53,7 @@ export function FacultyTimetablePage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="FACULTY SCHEDULE"
+        accent="blue"
         title="Teaching Timetable & Free Periods"
         description="Inspect your assigned daily lectures, classrooms, and open preparation slots."
       />

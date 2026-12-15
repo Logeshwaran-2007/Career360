@@ -61,6 +61,7 @@ export function FacultyStudentsPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="STUDENT ROSTER"
+        accent="blue"
         title="Assigned Students"
         description="Students enrolled in sections assigned to your courses."
       />

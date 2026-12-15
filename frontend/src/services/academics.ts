@@ -1,5 +1,57 @@
 import { supabase } from '@/lib/supabase';
-import type { Course, Department, Section, Semester, Subject } from '@/types/database';
+import type {
+  Course,
+  Department,
+  Section,
+  Semester,
+  StudentRegistrationFormat,
+  Subject,
+} from '@/types/database';
+
+export const DEFAULT_STUDENT_REGISTRATION_FORMAT: StudentRegistrationFormat = {
+  portal_title: 'Student Portal Registration',
+  portal_subtitle: 'Enroll with your institutional profile and section',
+  login_hint:
+    'Access coursework, notes, coding arena, resume builder, and job tracker.',
+  student_id_label: 'Student ID',
+  student_id_placeholder: 'CSE2026-001',
+  email_placeholder: 'student@career360.edu',
+  allowed_email_domain: '',
+  show_student_id: true,
+  require_student_id: true,
+  show_year: true,
+  show_semester: true,
+  show_section: true,
+  show_subjects: true,
+  require_subjects: false,
+  allowed_semester_numbers: [],
+  custom_fields: [],
+};
+
+export async function fetchStudentRegistrationFormat(): Promise<StudentRegistrationFormat> {
+  const { data } = await supabase
+    .from('portal_settings')
+    .select('value')
+    .eq('key', 'student_registration_format')
+    .maybeSingle();
+
+  if (!data?.value || typeof data.value !== 'object') {
+    return DEFAULT_STUDENT_REGISTRATION_FORMAT;
+  }
+
+  return {
+    ...DEFAULT_STUDENT_REGISTRATION_FORMAT,
+    ...(data.value as Partial<StudentRegistrationFormat>),
+    allowed_semester_numbers: Array.isArray(
+      (data.value as Partial<StudentRegistrationFormat>).allowed_semester_numbers
+    )
+      ? (data.value as Partial<StudentRegistrationFormat>).allowed_semester_numbers!
+      : [],
+    custom_fields: Array.isArray((data.value as Partial<StudentRegistrationFormat>).custom_fields)
+      ? (data.value as Partial<StudentRegistrationFormat>).custom_fields!
+      : [],
+  };
+}
 
 export const DAYS_OF_WEEK = [
   { value: 1, label: 'Monday', short: 'Mon' },

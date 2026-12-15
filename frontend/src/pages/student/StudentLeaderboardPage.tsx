@@ -27,7 +27,7 @@ export function StudentLeaderboardPage() {
       <PageHeader
         tag="RANKINGS"
         title="Campus Leaderboard"
-        description="Combined rankings across Coding Practice and Daily Brain Challenges."
+        description="Live rankings across Coding Practice problems and active streaks."
         actions={
           <div className="flex gap-2">
             <button
@@ -54,7 +54,7 @@ export function StudentLeaderboardPage() {
         <EmptyState
           icon={Trophy}
           title="No leaderboard entries yet"
-          description="Solve coding problems or daily puzzles to earn points and claim a rank."
+          description="Solve coding problems to earn points and claim a rank."
         />
       ) : (
         <div className="glass-card rounded-2xl overflow-x-auto">
@@ -64,7 +64,6 @@ export function StudentLeaderboardPage() {
                 <th className="p-3.5">Rank</th>
                 <th className="p-3.5">Student</th>
                 <th className="p-3.5">Coding Solved</th>
-                <th className="p-3.5">Puzzles Solved</th>
                 <th className="p-3.5">Streak</th>
                 <th className="p-3.5 text-right">{mode === 'weekly' ? 'Weekly Pts' : 'Total Pts'}</th>
               </tr>
@@ -79,7 +78,6 @@ export function StudentLeaderboardPage() {
                       {r.full_name} {isMe && <StatusBadge tone="green">You</StatusBadge>}
                     </td>
                     <td className="p-3.5 font-mono">{r.problems_solved}</td>
-                    <td className="p-3.5 font-mono">{r.puzzles_solved}</td>
                     <td className="p-3.5 font-mono">
                       <span className="inline-flex items-center gap-1 text-[#FF1744]">
                         <Flame className="h-3.5 w-3.5" /> {r.current_streak}d

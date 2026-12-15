@@ -1,6 +1,6 @@
 # CAREER360 — Unified Student, Faculty, Placement & Admin Platform
 
-CAREER360 is a full-stack academic, coding practice, daily puzzle, career management, and campus placement operating system built with **React + TypeScript + Vite + Tailwind CSS** on the frontend and **Supabase (PostgreSQL, Auth, Storage, RLS, Edge Functions)** on the backend.
+CAREER360 is a full-stack academic, coding practice, career management, and campus placement operating system built with **React + TypeScript + Vite + Tailwind CSS** on the frontend and **Supabase (PostgreSQL, Auth, Storage, RLS, Edge Functions)** on the backend.
 
 ---
 
@@ -8,9 +8,9 @@ CAREER360 is a full-stack academic, coding practice, daily puzzle, career manage
 
 - **Role-Based Portals & Security**
   - **Public Site (6 pages):** Landing, About, Features, Login, Student Registration, Faculty Access Request, Password Reset.
-  - **Student Portal (18 pages):** Dashboard, Profile & Portfolio, Academic Records, Notes Library (search, filter, bookmark, PDF/image preview, signed download), Smart Timetable, Assignments & Submissions, Attendance Analytics, Timed Online Exams, 4-Template PDF Resume Builder, Job Discovery, Kanban Job Tracker, Interview Prep, Skill Gap Analyzer, Coding Practice Arena (42+ problems), Daily Brain Challenges (32+ puzzles), Leaderboard, Notifications Center, and Settings.
+  - **Student Portal (17 pages):** Dashboard, Profile & Portfolio, Academic Records, Notes Library (search, filter, bookmark, PDF/image preview, signed download), Smart Timetable, Assignments & Submissions, Attendance Analytics, Timed Online Exams, 4-Template PDF Resume Builder, Job Discovery, Kanban Job Tracker, Interview Prep, Skill Gap Analyzer, Coding Practice Arena (42+ problems), Leaderboard, Notifications Center, and Settings.
   - **Faculty Portal (10 pages):** Dashboard, Student Roster, Notes Upload, Assignment Management, Submission Review & Grading, Audited Attendance Management, Teaching Timetable & Free Periods, Exam Creation, Results Management, and Announcements.
-  - **Placement Officer & Admin Portals (12+ pages):** Admin Command Center, User & Role Management, Faculty Approval Queue, Departments, Courses/Semesters/Sections, Subjects & Faculty Assignments, Conflict-Checked Timetable Engine, Verified Job Management, Puzzle Management, Coding Question Management, Live Platform Analytics, and Immutable Audit Logs.
+  - **Placement Officer & Admin Portals (12+ pages):** Admin Command Center, User & Role Management, Faculty Approval Queue, Departments, Courses/Semesters/Sections, Subjects & Faculty Assignments, Student Registration Format, Conflict-Checked Timetable Engine, Verified Job Management, Coding Question Management, Live Platform Analytics, and Immutable Audit Logs.
 
 - **Security & Honesty Guarantees**
   - Row-Level Security (RLS) enabled across all **36 PostgreSQL tables**.

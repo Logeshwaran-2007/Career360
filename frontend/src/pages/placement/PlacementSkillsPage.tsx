@@ -54,6 +54,7 @@ export function PlacementSkillsPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="SKILL MATRIX"
+        accent="amber"
         title="Target Role Skill Requirements"
         description="Configure industry skill requirements used by the student Skill Gap Analyzer."
       />

@@ -128,10 +128,11 @@ export function JobManagementPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="VERIFIED PLACEMENTS"
+        accent="amber"
         title="Job Opportunity Management"
         description="Publish verified campus placement drives and internship opportunities for students."
         actions={
-          <button type="button" onClick={openCreate} className="btn-primary">
+          <button type="button" onClick={openCreate} className="btn-placement">
             <Plus className="h-4 w-4" /> Publish Job
           </button>
         }

@@ -31,5 +31,5 @@ const FACULTY_GROUPS: NavGroup[] = [
 ];
 
 export function FacultyLayout() {
-  return <PortalShell portalLabel="Faculty Portal" portalTone="green" groups={FACULTY_GROUPS} />;
+  return <PortalShell portalLabel="Faculty Portal" portalTone="blue" groups={FACULTY_GROUPS} />;
 }

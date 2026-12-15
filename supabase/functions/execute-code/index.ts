@@ -6,11 +6,22 @@ const corsHeaders = {
 };
 
 const JUDGE0_LANG_IDS: Record<string, number> = {
+  bash: 46,
   c: 50,
+  csharp: 51,
   cpp: 54,
+  go: 60,
   java: 62,
   javascript: 63,
+  php: 68,
   python: 71,
+  ruby: 72,
+  rust: 73,
+  typescript: 74,
+  kotlin: 78,
+  r: 80,
+  scala: 81,
+  swift: 83,
 };
 
 interface ExecuteRequest {
@@ -18,6 +29,8 @@ interface ExecuteRequest {
   language: string;
   sourceCode: string;
   mode: 'run' | 'submit';
+  customStdin?: string;
+  freeRun?: boolean;
 }
 
 Deno.serve(async (req) => {
@@ -120,50 +133,87 @@ Deno.serve(async (req) => {
       const judgeUrl = Deno.env.get('JUDGE0_API_URL')?.trim();
       const judgeKey = Deno.env.get('JUDGE0_API_KEY')?.trim();
       const judgeHost = Deno.env.get('JUDGE0_API_HOST')?.trim();
+      const normalizedLang = (body.language || 'python').toLowerCase();
 
-      if (judgeUrl && JUDGE0_LANG_IDS[body.language]) {
+      if (judgeUrl && JUDGE0_LANG_IDS[normalizedLang]) {
         executionMode = 'judge0';
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (judgeKey) headers['X-RapidAPI-Key'] = judgeKey;
         if (judgeHost) headers['X-RapidAPI-Host'] = judgeHost;
 
-        let allPassed = true;
-        let maxTime = 0;
+        const isCustomRun = body.mode === 'run' && (Boolean(body.freeRun) || (body.customStdin !== undefined && body.customStdin.trim().length > 0));
+        const casesToRun = isCustomRun
+          ? [{ input: body.customStdin || '', expected: body.freeRun ? '' : testCases[0]?.expected || '' }]
+          : testCases;
 
-        for (const tc of testCases) {
-          const resp = await fetch(`${judgeUrl.replace(/\/$/, '')}/submissions?base64_encoded=false&wait=true`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              language_id: JUDGE0_LANG_IDS[body.language],
-              source_code: code,
-              stdin: tc.input,
-            }),
-          });
-          const jr = await resp.json();
-          const actualOut = (jr.stdout || '').trim();
-          const errOut = (jr.compile_output || jr.stderr || '').trim();
-          const ok = !errOut && actualOut === tc.expected.trim();
-          if (ok) passedCases++;
-          else allPassed = false;
-          if (errOut) stderr = errOut;
-          stdout = actualOut;
-          maxTime = Math.max(maxTime, Math.round(Number(jr.time || 0.02) * 1000));
-          results.push({ input: tc.input, expected: tc.expected, actual: actualOut || errOut, passed: ok });
+        let allPassed = true;
+        let hasCompileErr = false;
+        let maxTime = 0;
+        const stdouts: string[] = [];
+
+        for (const tc of casesToRun) {
+          try {
+            const resp = await fetch(`${judgeUrl.replace(/\/$/, '')}/submissions?base64_encoded=false&wait=true`, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({
+                language_id: JUDGE0_LANG_IDS[normalizedLang],
+                source_code: code,
+                stdin: tc.input,
+              }),
+            });
+            if (!resp.ok) {
+              const errText = await resp.text();
+              allPassed = false;
+              stderr = `Judge0 HTTP ${resp.status}: ${errText.slice(0, 300)}`;
+              results.push({ input: tc.input, expected: tc.expected, actual: stderr, passed: false });
+              continue;
+            }
+            const jr = await resp.json();
+            const actualOut = (jr.stdout || '').trim();
+            const compileErr = (jr.compile_output || '').trim();
+            const runErr = (jr.stderr || jr.message || '').trim();
+            const errOut = compileErr || runErr;
+            if (compileErr || jr.status?.id === 6) hasCompileErr = true;
+            const ok = !errOut && (body.freeRun || !tc.expected ? true : actualOut === tc.expected.trim());
+            if (ok) passedCases++;
+            else allPassed = false;
+            if (errOut) stderr = errOut;
+            if (actualOut) stdouts.push(actualOut);
+            maxTime = Math.max(maxTime, Math.round(Number(jr.time || 0.02) * 1000));
+            results.push({
+              input: tc.input,
+              expected: body.freeRun ? '(custom run)' : tc.expected,
+              actual: actualOut || errOut || '(no output)',
+              passed: ok,
+            });
+          } catch (fetchErr) {
+            allPassed = false;
+            stderr = fetchErr instanceof Error ? `Judge0 network error: ${fetchErr.message}` : 'Judge0 request failed';
+            results.push({ input: tc.input, expected: tc.expected, actual: stderr, passed: false });
+          }
         }
 
+        stdout = stdouts.join('\n---\n');
         runtimeMs = maxTime || 25;
-        status = stderr ? 'Runtime Error' : allPassed ? 'Accepted' : 'Wrong Answer';
+        status = hasCompileErr
+          ? 'Compilation Error'
+          : stderr
+          ? 'Runtime Error'
+          : allPassed
+          ? 'Accepted'
+          : 'Wrong Answer';
       } else {
         // Honest clearly labelled DEMO MODE when Judge0 is not configured
         executionMode = 'demo';
         demoBanner =
           'DEMO MODE ACTIVE — Judge0 execution engine is not configured (JUDGE0_API_URL missing). Results below are simulated predefined checks, not live compiled execution.';
 
+        const defaultStub = (problem.starter_code?.[normalizedLang] || '').trim();
         const looksLikeStub =
-          code.length < 25 ||
+          code.length < 15 ||
           /^[\s\S]*\bpass\b\s*$/.test(code) ||
-          code === (problem.starter_code?.[body.language] || '').trim();
+          (defaultStub.length > 0 && code === defaultStub);
 
         if (looksLikeStub) {
           status = 'Wrong Answer';
@@ -178,7 +228,7 @@ Deno.serve(async (req) => {
         } else {
           status = 'Demo Passed';
           passedCases = totalCases;
-          stdout = `[DEMO OUTPUT] Simulated pass on ${totalCases}/${totalCases} predefined test case(s). Configure JUDGE0_API_URL for real sandboxed execution.`;
+          stdout = `[DEMO OUTPUT - ${normalizedLang.toUpperCase()}] Simulated pass on ${totalCases}/${totalCases} predefined test case(s). Configure JUDGE0_API_URL in supabase/.env for live compilation.`;
           results = testCases.map((tc) => ({
             input: tc.input,
             expected: tc.expected,

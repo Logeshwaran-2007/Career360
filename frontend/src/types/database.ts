@@ -82,6 +82,34 @@ export interface InterviewPrepState {
   notes?: Record<string, string>;
 }
 
+export interface CustomStudentField {
+  key: string;
+  label: string;
+  placeholder?: string;
+  type: 'text' | 'select';
+  options?: string[];
+  required: boolean;
+}
+
+export interface StudentRegistrationFormat {
+  portal_title: string;
+  portal_subtitle: string;
+  login_hint: string;
+  student_id_label: string;
+  student_id_placeholder: string;
+  email_placeholder: string;
+  allowed_email_domain: string;
+  show_student_id: boolean;
+  require_student_id: boolean;
+  show_year: boolean;
+  show_semester: boolean;
+  show_section: boolean;
+  show_subjects: boolean;
+  require_subjects: boolean;
+  allowed_semester_numbers: number[];
+  custom_fields: CustomStudentField[];
+}
+
 export interface StudentProfile {
   id: string;
   user_id: string;
@@ -102,6 +130,8 @@ export interface StudentProfile {
   bookmarked_note_ids: string[];
   internal_marks: InternalMarkItem[];
   interview_prep?: InterviewPrepState;
+  selected_subject_ids?: string[];
+  custom_attributes?: Record<string, string>;
 }
 
 export interface FacultyProfile {
@@ -396,36 +426,15 @@ export interface CodingSubmissionRow {
   created_at: string;
 }
 
-export interface DailyPuzzleViewRow {
-  id: string;
-  title: string;
-  category: string;
-  difficulty: 'Easy' | 'Medium' | 'Hard';
-  question: string;
-  options: string[];
-  hint: string | null;
-  points: number;
-  scheduled_date: string | null;
-  attempted: boolean;
-  submitted_answer: string | null;
-  is_correct: boolean | null;
-  points_awarded: number | null;
-  time_taken_seconds: number | null;
-  explanation: string | null;
-  correct_answer: string | null;
-}
-
 export interface LeaderboardEntry {
   user_id: string;
   full_name: string;
-  puzzle_points: number;
   coding_points: number;
   total_points: number;
   weekly_points: number;
   current_streak: number;
   longest_streak: number;
   problems_solved: number;
-  puzzles_solved: number;
 }
 
 export interface AchievementRow {

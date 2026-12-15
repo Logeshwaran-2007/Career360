@@ -3,6 +3,7 @@ import Editor from '@monaco-editor/react';
 import { Award, CheckCircle2, Clock, Play, Send } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { ALL_CODING_LANGUAGES, LANGUAGE_LABELS, MONACO_LANG_MAP } from '@/lib/codingLanguages';
 import { EmptyState, PageHeader, SkeletonCard, StatusBadge } from '@/components/ui';
 import type { ExamAttemptRow, ExamQuestionRow, ExamRow } from '@/types/database';
 
@@ -16,7 +17,9 @@ export function StudentExamsPage() {
   const [runningExam, setRunningExam] = useState<ExamRow | null>(null);
   const [activeAttempt, setActiveAttempt] = useState<ExamAttemptRow | null>(null);
   const [questions, setQuestions] = useState<ExamQuestionRow[]>([]);
-  const [answers, setAnswers] = useState<Record<string, { selected_option?: string; submitted_code?: string }>>({});
+  const [answers, setAnswers] = useState<
+    Record<string, { selected_option?: string; submitted_code?: string; language?: string }>
+  >({});
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -115,11 +118,12 @@ export function StudentExamsPage() {
       .select('*')
       .eq('attempt_id', attempt.id);
 
-    const ansMap: Record<string, { selected_option?: string; submitted_code?: string }> = {};
+    const ansMap: Record<string, { selected_option?: string; submitted_code?: string; language?: string }> = {};
     (existingAns || []).forEach((a) => {
       ansMap[a.question_id] = {
         selected_option: a.selected_option || undefined,
         submitted_code: a.submitted_code || undefined,
+        language: a.language || 'python',
       };
     });
 
@@ -131,17 +135,19 @@ export function StudentExamsPage() {
 
   const saveAnswer = async (
     questionId: string,
-    payload: { selected_option?: string; submitted_code?: string }
+    payload: { selected_option?: string; submitted_code?: string; language?: string }
   ) => {
     if (!activeAttempt) return;
-    setAnswers((prev) => ({ ...prev, [questionId]: payload }));
+    const prev = answers[questionId] || {};
+    const merged = { ...prev, ...payload };
+    setAnswers((p) => ({ ...p, [questionId]: merged }));
     await supabase.from('exam_answers').upsert(
       {
         attempt_id: activeAttempt.id,
         question_id: questionId,
-        selected_option: payload.selected_option ?? null,
-        submitted_code: payload.submitted_code ?? null,
-        language: payload.submitted_code ? 'python' : null,
+        selected_option: merged.selected_option ?? null,
+        submitted_code: merged.submitted_code ?? null,
+        language: merged.submitted_code !== undefined ? merged.language || 'python' : null,
       },
       { onConflict: 'attempt_id,question_id' }
     );
@@ -210,15 +216,40 @@ export function StudentExamsPage() {
                   })}
                 </div>
               ) : (
-                <div className="h-56 rounded-xl overflow-hidden border border-[#242424]">
-                  <Editor
-                    height="100%"
-                    theme="vs-dark"
-                    language="python"
-                    value={answers[q.id]?.submitted_code || '# Write your answer here\n'}
-                    onChange={(val) => void saveAnswer(q.id, { submitted_code: val ?? '' })}
-                    options={{ minimap: { enabled: false }, fontSize: 13 }}
-                  />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-end">
+                    <select
+                      value={answers[q.id]?.language || 'python'}
+                      onChange={(e) =>
+                        void saveAnswer(q.id, {
+                          language: e.target.value,
+                          submitted_code: answers[q.id]?.submitted_code ?? '',
+                        })
+                      }
+                      className="input-field py-1 px-2.5 text-xs w-auto"
+                    >
+                      {ALL_CODING_LANGUAGES.map((lang) => (
+                        <option key={lang} value={lang}>
+                          {LANGUAGE_LABELS[lang] || lang.toUpperCase()}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="h-56 rounded-xl overflow-hidden border border-[#242424]">
+                    <Editor
+                      height="100%"
+                      theme="vs-dark"
+                      language={MONACO_LANG_MAP[answers[q.id]?.language || 'python'] || 'python'}
+                      value={answers[q.id]?.submitted_code || '// Write your answer here\n'}
+                      onChange={(val) =>
+                        void saveAnswer(q.id, {
+                          submitted_code: val ?? '',
+                          language: answers[q.id]?.language || 'python',
+                        })
+                      }
+                      options={{ minimap: { enabled: false }, fontSize: 13 }}
+                    />
+                  </div>
                 </div>
               )}
             </div>

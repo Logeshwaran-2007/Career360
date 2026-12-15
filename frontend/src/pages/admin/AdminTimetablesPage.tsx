@@ -186,6 +186,7 @@ export function AdminTimetablesPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="TIMETABLE ENGINE"
+        accent="violet"
         title="Administrator Timetable Management"
         description="Server-enforced conflict prevention across faculty, classrooms, and student sections."
         actions={

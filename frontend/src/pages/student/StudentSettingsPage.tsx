@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyRound, Shield } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
-import { PageHeader, StatusBadge } from '@/components/ui';
+import { PageHeader, PasswordInput, StatusBadge } from '@/components/ui';
 
 export function StudentSettingsPage() {
   const { profile, signOut } = useAuth();
@@ -67,20 +67,18 @@ export function StudentSettingsPage() {
         )}
         <div className="space-y-1">
           <label className="text-xs text-[#A0A0A0]">New Password</label>
-          <input
-            type="password"
+          <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="input-field"
+            placeholder="Minimum 8 characters"
           />
         </div>
         <div className="space-y-1">
           <label className="text-xs text-[#A0A0A0]">Confirm Password</label>
-          <input
-            type="password"
+          <PasswordInput
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            className="input-field"
+            placeholder="Re-enter new password"
           />
         </div>
         <button type="submit" disabled={saving} className="btn-primary">

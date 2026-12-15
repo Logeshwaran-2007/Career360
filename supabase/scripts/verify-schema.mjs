@@ -31,8 +31,6 @@ const REQUIRED_TABLES = [
   'skill_requirements',
   'coding_problems',
   'coding_submissions',
-  'daily_puzzles',
-  'puzzle_attempts',
   'leaderboards',
   'notifications',
   'announcements',

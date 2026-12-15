@@ -41,7 +41,7 @@ const stuLogin = await stu.auth.signInWithPassword({
 });
 assert(!stuLogin.error, `Demo student login failed: ${stuLogin.error?.message}`);
 
-// Trigger due reminders (deadline, interview, puzzle)
+// Trigger due reminders (deadline, interview)
 const { error: remErr } = await stu.rpc('generate_due_reminders');
 assert(!remErr, `generate_due_reminders failed: ${remErr?.message}`);
 
@@ -83,7 +83,7 @@ const { data: notifs } = await stu
   .eq('user_id', stuLogin.data.user.id);
 
 const categories = new Set((notifs || []).map((n) => n.category));
-const expected = ['notes', 'assignment', 'deadline', 'timetable', 'exam', 'job', 'interview', 'feedback', 'puzzle'];
+const expected = ['notes', 'assignment', 'deadline', 'timetable', 'exam', 'job', 'interview', 'feedback'];
 for (const cat of expected) {
   assert(categories.has(cat), `Missing notification category: ${cat}`);
 }

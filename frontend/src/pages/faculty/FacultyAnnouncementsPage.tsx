@@ -62,10 +62,11 @@ export function FacultyAnnouncementsPage() {
     <div className="space-y-6 animate-fade-in-up">
       <PageHeader
         tag="ANNOUNCEMENTS"
+        accent="blue"
         title="Class & Campus Announcements"
         description="Broadcast important reminders, lab notices, and schedule updates to students."
         actions={
-          <button type="button" onClick={() => setModalOpen(true)} className="btn-primary">
+          <button type="button" onClick={() => setModalOpen(true)} className="btn-faculty">
             <Plus className="h-4 w-4" /> New Announcement
           </button>
         }

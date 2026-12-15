@@ -9,7 +9,6 @@ import {
   Code2,
   FileText,
   Megaphone,
-  Puzzle,
   TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -138,7 +137,7 @@ export function StudentOverviewPage() {
         <StatCard
           label="Coding Problems Solved"
           value={stats.problemsSolved}
-          hint={`Puzzle streak: ${stats.streak} day(s)`}
+          hint={`Coding streak: ${stats.streak} day(s)`}
           icon={Code2}
           tone="green"
           loading={loading}
@@ -250,8 +249,8 @@ export function StudentOverviewPage() {
             <Link to="/student/resume" className="btn-secondary justify-start text-xs">
               <FileText className="h-3.5 w-3.5 text-[#39FF88]" /> Resume Builder
             </Link>
-            <Link to="/student/puzzles" className="btn-secondary justify-start text-xs">
-              <Puzzle className="h-3.5 w-3.5 text-[#FF1744]" /> Daily Puzzle
+            <Link to="/student/coding" className="btn-secondary justify-start text-xs">
+              <Code2 className="h-3.5 w-3.5 text-[#39FF88]" /> Coding Practice
             </Link>
             <Link to="/student/tracker" className="btn-secondary justify-start text-xs">
               <TrendingUp className="h-3.5 w-3.5 text-[#39FF88]" /> Job Tracker

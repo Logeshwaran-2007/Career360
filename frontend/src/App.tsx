@@ -25,7 +25,6 @@ import { StudentTrackerPage } from '@/pages/student/StudentTrackerPage';
 import { StudentInterviewPrepPage } from '@/pages/student/StudentInterviewPrepPage';
 import { StudentSkillGapPage } from '@/pages/student/StudentSkillGapPage';
 import { StudentCodingPage } from '@/pages/student/StudentCodingPage';
-import { StudentPuzzlesPage } from '@/pages/student/StudentPuzzlesPage';
 import { StudentLeaderboardPage } from '@/pages/student/StudentLeaderboardPage';
 import { StudentExamsPage } from '@/pages/student/StudentExamsPage';
 import { StudentNotificationsPage } from '@/pages/student/StudentNotificationsPage';
@@ -45,8 +44,8 @@ import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
 import { AdminDepartmentsPage } from '@/pages/admin/AdminDepartmentsPage';
 import { AdminCoursesPage } from '@/pages/admin/AdminCoursesPage';
 import { AdminSubjectsPage } from '@/pages/admin/AdminSubjectsPage';
+import { AdminStudentFormatPage } from '@/pages/admin/AdminStudentFormatPage';
 import { AdminTimetablesPage } from '@/pages/admin/AdminTimetablesPage';
-import { AdminPuzzlesPage } from '@/pages/admin/AdminPuzzlesPage';
 import { AdminCodingPage } from '@/pages/admin/AdminCodingPage';
 import { AdminAnalyticsPage } from '@/pages/admin/AdminAnalyticsPage';
 import { AdminAuditLogsPage } from '@/pages/admin/AdminAuditLogsPage';
@@ -85,7 +84,6 @@ export default function App() {
               <Route path="interview-prep" element={<StudentInterviewPrepPage />} />
               <Route path="skill-gap" element={<StudentSkillGapPage />} />
               <Route path="coding" element={<StudentCodingPage />} />
-              <Route path="puzzles" element={<StudentPuzzlesPage />} />
               <Route path="leaderboard" element={<StudentLeaderboardPage />} />
               <Route path="notifications" element={<StudentNotificationsPage />} />
               <Route path="settings" element={<StudentSettingsPage />} />
@@ -135,9 +133,9 @@ export default function App() {
               <Route path="departments" element={<AdminDepartmentsPage />} />
               <Route path="courses" element={<AdminCoursesPage />} />
               <Route path="subjects" element={<AdminSubjectsPage />} />
+              <Route path="student-format" element={<AdminStudentFormatPage />} />
               <Route path="timetables" element={<AdminTimetablesPage />} />
               <Route path="jobs" element={<JobManagementPage />} />
-              <Route path="puzzles" element={<AdminPuzzlesPage />} />
               <Route path="coding" element={<AdminCodingPage />} />
               <Route path="analytics" element={<AdminAnalyticsPage />} />
               <Route path="audit-logs" element={<AdminAuditLogsPage />} />

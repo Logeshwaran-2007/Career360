@@ -8,7 +8,6 @@ import {
   ClipboardCheck,
   Code2,
   FileText,
-  Puzzle,
   Shield,
   Target,
   TrendingUp,
@@ -31,15 +30,8 @@ const FEATURES = [
     role: 'student' as const,
     icon: Code2,
     title: 'Course-Based Coding & SQL Arena',
-    desc: '40+ seeded problems across DSA, OOPS, DBMS, OS, CN, and C/C++/Java/Python/JS with Monaco Editor and isolated SQL sandbox.',
+    desc: '40+ seeded problems across DSA, OOPS, DBMS, OS, CN, and 16 languages with Monaco Editor, live Judge0 execution, and isolated SQL sandbox.',
     tag: 'Coding',
-  },
-  {
-    role: 'student' as const,
-    icon: Puzzle,
-    title: 'Daily Brain Challenges & Streaks',
-    desc: '30+ daily puzzles across 8 categories with timer, hints, explanations, no-repeat server scoring, badges, and leaderboards.',
-    tag: 'Gamification',
   },
   {
     role: 'student' as const,
@@ -130,9 +122,9 @@ export function FeaturesPage() {
             {(
               [
                 { id: 'all', label: 'All Modules' },
-                { id: 'student', label: 'Student (18 pages)' },
+                { id: 'student', label: 'Student (17 pages)' },
                 { id: 'faculty', label: 'Faculty (10 pages)' },
-                { id: 'admin', label: 'Admin & Placement (12 pages)' },
+                { id: 'admin', label: 'Admin & Placement (11 pages)' },
               ] as const
             ).map((item) => (
               <button
@@ -160,7 +152,15 @@ export function FeaturesPage() {
                   <div className="h-10 w-10 rounded-xl bg-[#0B0B0B] border border-[#242424] flex items-center justify-center text-[#39FF88]">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <StatusBadge tone={feat.role === 'admin' ? 'red' : 'neutral'}>
+                  <StatusBadge
+                    tone={
+                      feat.role === 'admin'
+                        ? 'violet'
+                        : feat.role === 'faculty'
+                        ? 'blue'
+                        : 'green'
+                    }
+                  >
                     {feat.tag}
                   </StatusBadge>
                 </div>
